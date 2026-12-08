@@ -65,6 +65,15 @@ async function createServer(options = {}) {
         return;
       }
 
+      if (request.method === "GET" && (url.pathname === "/favicon.svg" || url.pathname === "/logo.svg")) {
+        response.writeHead(200, {
+          "content-type": "image/svg+xml; charset=utf-8",
+          "cache-control": "public, max-age=86400"
+        });
+        response.end(fs.readFileSync(path.join(__dirname, "public", url.pathname.slice(1))));
+        return;
+      }
+
       if (request.method === "GET" && url.pathname === "/api/health") {
         sendJson(response, 200, await db.health());
         return;
