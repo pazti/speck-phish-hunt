@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Speck Phish Hunt logo">
   <defs>
     <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2ee6a8"/>
+      <stop offset="0" stop-color="#116fdf"/>
       <stop offset="1" stop-color="#38bdf8"/>
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="116" height="116" rx="30" fill="#071625"/>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#072c59"/>
   <rect x="6" y="6" width="116" height="116" rx="30" fill="none" stroke="url(#shield)" stroke-width="5"/>
   <path d="M64 20l34 12v26c0 22-14.5 40.5-34 48-19.5-7.5-34-26-34-48V32l34-12z" fill="url(#shield)"/>
-  <path d="M64 29l25 9v20c0 16.5-10.5 30.5-25 36.5C49.5 88.5 39 74.5 39 58V38l25-9z" fill="#071625" opacity="0.16"/>
-  <path d="M45 64l13 13 27-30" fill="none" stroke="#03231a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="92" cy="34" r="7" fill="#ffd166" stroke="#071625" stroke-width="4"/>
+  <path d="M64 29l25 9v20c0 16.5-10.5 30.5-25 36.5C49.5 88.5 39 74.5 39 58V38l25-9z" fill="#072c59" opacity="0.16"/>
+  <path d="M45 64l13 13 27-30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="92" cy="34" r="7" fill="#ffb000" stroke="#072c59" stroke-width="4"/>
 </svg>
