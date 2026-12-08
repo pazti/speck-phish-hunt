@@ -2,10 +2,10 @@
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speck Phish Hunt. Spot the scam before it spots you</title>
 <meta name="description" content="A phishing awareness game for Speck Interface Technologies. Spot the scam before it spots you.">
-<meta name="theme-color" content="#071625">
+<meta name="theme-color" content="#f3f8f6">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/logo.svg">
 <meta property="og:title" content="Speck Phish Hunt">
@@ -14,7 +14,7 @@
 <script>
   (function () {
     var saved = localStorage.getItem("speckTheme");
-    if (saved === "light" || (!saved && window.matchMedia("(prefers-color-scheme: light)").matches)) {
+    if (saved !== "dark") {
       document.documentElement.classList.add("light");
     }
   })();
@@ -393,6 +393,116 @@
   ::view-transition-old(root) { z-index:1; }
   ::view-transition-new(root) { z-index:9999; }
   .mark img { width:54px; height:54px; display:block; border-radius:16px; }
+
+  /* Light polish so the default theme reads clean on every surface. */
+  html.light .trustrow span { color:#075e45; background:rgba(46,230,168,.14); border-color:rgba(11,122,95,.4); }
+  html.light .rankchip { color:#7a5200; background:rgba(255,209,102,.2); border-color:rgba(160,110,0,.45); }
+  html.light .kicker { color:#075e45; }
+  html.light .step i { color:#0369a1; background:rgba(56,189,248,.14); }
+  html.light .board { background:rgba(255,255,255,.92); box-shadow:5px 5px 0 rgba(11,34,51,.12); }
+  html.light .mainnav button, html.light .soundbtn { box-shadow:3px 3px 0 rgba(11,34,51,.14); }
+  html.light .mainnav button.active { background:var(--accent); color:#03231a; }
+  html.light .mode.selected { background:rgba(46,230,168,.16); }
+  html.light .actionrow button.selected { background:var(--accent2); color:#04263a; }
+  html.light .markrow button.selected { background:var(--gold); color:#3a2a00; }
+  html.light .fake-link { color:#0277bd; }
+  html.light .emailhead b { color:var(--text); }
+  html.light .statusbar { border-bottom-color:#c7ddd4; }
+  html.light .debrief p { color:#4d6575; }
+  html.light .feedback ul { color:#24465c; }
+  html.light .plan { background:rgba(255,209,102,.18); }
+  html.light .word.marked { background:rgba(255,209,102,.75); }
+  html.light td { color:#24465c; }
+
+  /* Mobile layout: game first, compact header, no squeezed controls. */
+  @media (max-width: 640px) {
+    .wrap { padding:14px 14px 44px; }
+    .brand { flex-direction:column; align-items:stretch; gap:12px; padding-bottom:14px; }
+    .brandleft { gap:11px; }
+    .mark, .mark img { width:46px; height:46px; border-radius:14px; }
+    .brand small { font-size:10px; letter-spacing:.13em; }
+    .brand strong { font-size:19px; }
+    .mainnav { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+    .mainnav button { padding:10px 4px; font-size:14px; border-radius:999px; box-shadow:3px 3px 0 rgba(0,0,0,.22); }
+    .mainnav button:nth-child(-n+3) { grid-column:span 2; }
+    .mainnav button:nth-child(n+4) { grid-column:span 3; }
+    .layout { display:flex; flex-direction:column; gap:18px; margin-top:22px; }
+    .hero { display:contents; }
+    .hero .kicker { order:1; align-self:flex-start; font-size:11px; padding:6px 11px; }
+    .hero h1 { order:2; font-size:35px; line-height:1.05; margin:2px 0 0; }
+    .hero .lead { order:3; font-size:16px; line-height:1.55; margin:0; }
+    .hero .chips { order:4; gap:9px; margin-top:2px; }
+    .phone { order:5; width:100%; }
+    .hero .how { order:6; margin-top:4px; }
+    .hero .trustrow { order:7; margin-top:2px; }
+    .hero .categories { order:8; margin-top:0; }
+    .hero .board { order:9; margin-top:2px; }
+    body.playing .layout { margin-top:18px; }
+    .chip { padding:12px 14px; min-width:0; box-shadow:4px 4px 0 rgba(0,0,0,.22); }
+    .chip b { font-size:23px; }
+    .chip span { font-size:12px; }
+    .step { padding:14px; box-shadow:4px 4px 0 rgba(0,0,0,.2); }
+    .step p { font-size:15px; }
+    .board { padding:16px; }
+    .phone { padding:8px; border-radius:28px; box-shadow:0 24px 54px rgba(0,0,0,.32), 6px 6px 0 rgba(3,35,26,.4); }
+    html.light .phone { box-shadow:0 24px 54px rgba(11,34,51,.16), 6px 6px 0 rgba(46,230,168,.28); }
+    .phone::before { width:82px; height:18px; top:7px; }
+    .screen { padding:16px 14px 18px; border-radius:21px; min-height:0; margin-top:18px; }
+    .statusbar { padding-bottom:12px; margin-bottom:14px; }
+    .shieldart { height:112px; }
+    label { font-size:15px; }
+    input { padding:14px; font-size:16px; }
+    .modes { gap:8px; margin:14px 0; }
+    .mode { padding:12px 11px; border-radius:14px; box-shadow:3px 3px 0 rgba(0,0,0,.2); }
+    .mode b { font-size:15px; }
+    .mode span { font-size:12px; }
+    button.primary { font-size:17px; padding:15px; }
+    .rankchip { font-size:13px; padding:7px 12px; }
+    .note { font-size:13px; line-height:1.55; }
+    .hud .round { font-size:12px; }
+    .hud .live { gap:12px; }
+    .timerrow { gap:12px; }
+    .ring { width:54px; height:54px; flex-basis:54px; }
+    .ring svg { width:54px; height:54px; }
+    .ring b { font-size:17px; }
+    .message { padding:15px; border-radius:17px; box-shadow:4px 4px 0 rgba(0,0,0,.2); }
+    .avatar { width:40px; height:40px; flex-basis:40px; }
+    .message h2 { font-size:20px; margin-top:13px; }
+    .message p { font-size:16px; line-height:1.6; }
+    .verdicts { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:8px; margin-top:14px; }
+    .verdicts button { font-size:15px; padding:16px 4px; gap:5px; }
+    .verdicts button svg { display:none; }
+    .actionrow { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:8px; }
+    .actionrow button { font-size:13px; padding:11px 4px; }
+    .markrow { align-items:center; }
+    .markrow .note { flex:1; font-size:12px; }
+    .markrow button { padding:9px 11px; font-size:13px; white-space:nowrap; }
+    .keys { display:none; }
+    .score { font-size:50px; }
+    .grade { font-size:22px; }
+    .tile { padding:12px 8px; }
+    .tile b { font-size:21px; }
+    .row button { flex:1; }
+    table { font-size:14px; }
+    th, td { padding:9px 4px; }
+    .rank { width:26px; height:26px; }
+    .pageview { margin-top:24px; }
+    .pageview h2 { font-size:32px; }
+    .pageview .lead { font-size:16px; }
+    .cardgrid { grid-template-columns:1fr; gap:12px; margin-top:16px; }
+    .infocard { padding:18px; border-radius:17px; box-shadow:4px 4px 0 rgba(0,0,0,.2); }
+    .infocard .big { font-size:32px; }
+    .debrief-backdrop { padding:10px; }
+    .debrief { padding:19px 16px; border-radius:20px; max-height:92vh; }
+    .debrief h3 { font-size:23px; }
+  }
+  @media (max-width: 380px) {
+    .hero h1 { font-size:32px; }
+    .mainnav button { font-size:13px; }
+    .verdicts button { font-size:14px; }
+    .actionrow button { font-size:12px; }
+    .modes { grid-template-columns:1fr; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .message, .feedback { animation:none; }
     button { transition:none; }
@@ -414,7 +524,7 @@
       <button type="button" data-view="home" class="active">Home</button>
       <button type="button" data-view="dashboard">Dashboard</button>
       <button type="button" data-view="learn">Learn</button>
-      <button class="soundbtn" id="themeButton" type="button" aria-label="Toggle light and dark mode">Light mode</button>
+      <button class="soundbtn" id="themeButton" type="button" aria-label="Toggle light and dark mode">Dark mode</button>
       <button class="soundbtn" id="soundButton" type="button">Sound on</button>
     </nav>
   </div>
