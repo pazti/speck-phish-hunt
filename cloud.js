@@ -77,7 +77,16 @@ class CloudSync {
 
   async pull(destination) {
     await this.ensureProject();
-    const response = await this.request("GET", "/projects/" + this.projectId + "/file");
+    let response;
+    try {
+      response = await this.request("GET", "/projects/" + this.projectId + "/file");
+    } catch (error) {
+      const freshProject = error.status === 404 ||
+        /no file has been pushed/i.test(String(error.message || ""));
+      if (!freshProject) throw error;
+      if (!Number.isSafeInteger(this.version) || this.version < 1) this.version = 1;
+      return { pulled: false, version: this.version };
+    }
     const version = response.headers.get("X-Project-Version");
     const bytes = Buffer.from(await response.arrayBuffer());
     if (!bytes.length) {

@@ -44,6 +44,10 @@ function startMockCloud() {
         };
         send(201, { project: state.project });
       } else if (request.method === "GET" && request.url === "/projects/game-project-1/file") {
+        if (!state.file.length) {
+          send(404, { error: { code: "NOT_FOUND", message: "No file has been pushed for this project yet." } });
+          return;
+        }
         response.writeHead(200, {
           "content-type": "application/octet-stream",
           "x-project-version": String(state.project.version)
