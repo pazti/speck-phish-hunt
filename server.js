@@ -6,6 +6,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { GameDb } = require("./db.js");
 const { publicScenario, pickForMode, scoreAnswer, categoryFor, gradeAnswers } = require("./game.js");
+const ICONS = require("./icons.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const MAX_ROUNDS = 20;
@@ -65,12 +66,22 @@ async function createServer(options = {}) {
         return;
       }
 
-      if (request.method === "GET" && (url.pathname === "/favicon.svg" || url.pathname === "/logo.svg")) {
+      const staticTypes = {
+        "/favicon.svg": "image/svg+xml; charset=utf-8",
+        "/logo.svg": "image/svg+xml; charset=utf-8",
+        "/icon-192.png": "image/png",
+        "/icon-512.png": "image/png",
+        "/apple-touch-icon.png": "image/png",
+        "/manifest.webmanifest": "application/manifest+json; charset=utf-8"
+      };
+      if (request.method === "GET" && staticTypes[url.pathname]) {
         response.writeHead(200, {
-          "content-type": "image/svg+xml; charset=utf-8",
+          "content-type": staticTypes[url.pathname],
           "cache-control": "public, max-age=86400"
         });
-        response.end(fs.readFileSync(path.join(__dirname, "public", url.pathname.slice(1))));
+        response.end(ICONS[url.pathname]
+          ? Buffer.from(ICONS[url.pathname], "base64")
+          : fs.readFileSync(path.join(__dirname, "public", url.pathname.slice(1))));
         return;
       }
 

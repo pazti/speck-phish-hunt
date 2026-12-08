@@ -21,7 +21,7 @@ RUN mkdir -p /tmp/rizzbase-release \
 COPY package.json ./
 RUN npm install --omit=dev
 
-COPY server.js db.js cloud.js game.js ./
+COPY server.js db.js cloud.js game.js icons.js ./
 COPY public ./public
 
 ENV NODE_ENV=production

@@ -5,8 +5,8 @@
       <stop offset="1" stop-color="#38bdf8"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#072c59"/>
-  <path d="M64 18l36 13v27c0 23-15.5 42.5-36 50-20.5-7.5-36-27-36-50V31l36-13z" fill="url(#shield)"/>
-  <path d="M44 64l14 14 28-31" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="94" cy="32" r="8" fill="#ffb000" stroke="#072c59" stroke-width="4"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="#072c59"/>
+  <path d="M64 15l39 14v29c0 26-16.6 47.4-39 56C41.6 105.4 25 84 25 58V29l39-14z" fill="url(#shield)"/>
+  <path d="M43 65l15 15 29-32" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="95" cy="27" r="9" fill="#ffb000" stroke="#072c59" stroke-width="4"/>
 </svg>
