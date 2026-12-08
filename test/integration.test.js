@@ -107,7 +107,7 @@ async function main() {
     assert.strictEqual(health.ok, true);
     assert.strictEqual(health.database, "Rizzbase encrypted project");
     assert.strictEqual(health.cloudSync, true);
-    assert.ok(health.scenarios >= 24);
+    assert.ok(health.scenarios >= 200);
 
     const round = await (await fetch(base + "/api/scenarios")).json();
     assert.strictEqual(round.scenarios.length, 10);

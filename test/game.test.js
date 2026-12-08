@@ -3,9 +3,15 @@
 const assert = require("node:assert");
 const { SCENARIOS, publicScenario, pickScenarios, gradeAnswers } = require("../game.js");
 
-assert.ok(SCENARIOS.length >= 24);
+assert.ok(SCENARIOS.length >= 200);
 assert.ok(SCENARIOS.some((s) => s.isScam));
 assert.ok(SCENARIOS.some((s) => !s.isScam));
+assert.strictEqual(new Set(SCENARIOS.map((s) => s.id)).size, SCENARIOS.length, "scenario ids must be unique");
+for (const scenario of SCENARIOS) {
+  assert.ok(scenario.flags.length >= 3, scenario.id + " needs warning signs");
+  assert.ok(scenario.lesson.length > 20, scenario.id + " needs a lesson");
+  assert.ok(scenario.body.length > 40, scenario.id + " needs a real message");
+}
 
 const pub = publicScenario(SCENARIOS[0]);
 assert.strictEqual(pub.isScam, undefined);
@@ -19,8 +25,11 @@ const rand = () => {
 };
 const picked = pickScenarios(SCENARIOS, 10, rand);
 assert.strictEqual(picked.length, 10);
-assert.ok(picked.some((s) => s.isScam));
-assert.ok(picked.some((s) => !s.isScam));
+assert.strictEqual(picked.filter((s) => s.isScam).length, 5, "each game should balance scams and safe messages");
+assert.strictEqual(
+  new Set(picked.map((s) => s.family || s.id)).size, 10,
+  "each game should avoid repeating one trick family"
+);
 
 const perfect = gradeAnswers(SCENARIOS, picked.map((s) => ({
   id: s.id,

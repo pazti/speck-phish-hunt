@@ -71,13 +71,43 @@ class GameDb {
 
     const seeded = await this.db.listYaps(this.lobbies.scenarios.id);
     const seededIds = new Set(seeded.map((yap) => yap.data && yap.data.id));
-    const missing = SCENARIOS.filter((scenario) => !seededIds.has(scenario.id));
-    if (missing.length) {
-      for (const scenario of missing) {
-        await this.db.createYap(this.lobbies.scenarios.id, scenario.id, scenario);
+    const existingScenarioIds = new Set();
+    for (const yap of seeded) {
+      const data = yap.data || {};
+      if (Array.isArray(data.scenarios)) {
+        for (const scenario of data.scenarios) existingScenarioIds.add(scenario.id);
+      } else if (data.id) {
+        existingScenarioIds.add(data.id);
       }
-      console.log("Seeded " + missing.length + " new scenarios into Rizzbase. Bank now holds " +
-        (seeded.length + missing.length) + ".");
+    }
+    // Generated families seed as one record each, so growing the bank by
+    // hundreds of scenarios stays a fast startup instead of hundreds of
+    // separate encrypted writes.
+    const seedEntries = [];
+    const families = new Map();
+    for (const scenario of SCENARIOS) {
+      if (existingScenarioIds.has(scenario.id)) continue;
+      if (!scenario.family) {
+        seedEntries.push({ id: scenario.id, data: scenario, count: 1 });
+      } else {
+        if (!families.has(scenario.family)) families.set(scenario.family, []);
+        families.get(scenario.family).push(scenario);
+      }
+    }
+    for (const [family, scenarios] of families) {
+      const id = "bank-" + family;
+      if (!seededIds.has(id)) {
+        seedEntries.push({ id, data: { id, family, scenarios }, count: scenarios.length });
+      }
+    }
+    if (seedEntries.length) {
+      let added = 0;
+      for (const entry of seedEntries) {
+        await this.db.createYap(this.lobbies.scenarios.id, entry.id, entry.data);
+        added += entry.count;
+      }
+      console.log("Seeded " + added + " new scenarios into Rizzbase. Bank now holds " +
+        (existingScenarioIds.size + added) + ".");
       if (this.cloud.enabled) await this.cloud.push(this.projectPath);
     }
     this.pulledAtStart = pulled;
@@ -86,7 +116,13 @@ class GameDb {
 
   async scenarios() {
     const yaps = await this.db.listYaps(this.lobbies.scenarios.id);
-    return yaps.map((yap) => yap.data);
+    const scenarios = [];
+    for (const yap of yaps) {
+      const data = yap.data || {};
+      if (Array.isArray(data.scenarios)) scenarios.push(...data.scenarios);
+      else if (data.id && data.body) scenarios.push(data);
+    }
+    return scenarios;
   }
 
   async leaderboard(limit = 10) {
@@ -132,7 +168,7 @@ class GameDb {
   }
 
   async health() {
-    const scenarios = await this.db.listYaps(this.lobbies.scenarios.id);
+    const scenarios = await this.scenarios();
     const scores = await this.db.listYaps(this.lobbies.scores.id);
     return {
       ok: true,
