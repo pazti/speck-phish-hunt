@@ -178,6 +178,56 @@
   .rank.r3 { background:#e0a370; color:#3d2408; }
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:5; }
   .shieldart { margin-top:8px; }
+  .brand { justify-content:space-between; }
+  .brandleft { display:flex; align-items:center; gap:14px; }
+  .soundbtn { padding:10px 16px; font-size:14px; }
+  body.playing .layout { grid-template-columns:1fr; justify-items:center; }
+  body.playing .hero { display:none; }
+  body.playing .phone { width:min(600px,100%); }
+  body.playing::after {
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.16; z-index:1;
+    background:repeating-linear-gradient(0deg, rgba(56,189,248,.16) 0 1px, transparent 1px 4px);
+  }
+  .rankchip {
+    display:inline-flex; gap:8px; align-items:center; margin-top:16px;
+    border:1px solid rgba(255,209,102,.45); color:var(--gold);
+    background:rgba(255,209,102,.08); padding:8px 14px; border-radius:999px;
+    font-size:14px; font-weight:800;
+  }
+  .message { touch-action:pan-y; user-select:none; cursor:grab; }
+  .message:active { cursor:grabbing; }
+  .message.whatsapp { background:#0b241c; border-color:#14532d; border-radius:18px 18px 18px 6px; }
+  .message.sms { background:#101c2a; border-radius:18px 18px 18px 6px; }
+  .message.email { background:#0d1b2e; }
+  .msgmeta { display:flex; justify-content:flex-end; gap:6px; color:var(--muted); font-size:12px; margin-top:12px; }
+  .ticks { color:#53bdeb; font-weight:900; letter-spacing:-3px; }
+  .emailhead { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:4px; color:var(--muted); font-size:14px; line-height:1.7; }
+  .emailhead b { color:var(--text); }
+  .fake-link { color:#53bdeb; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+  .flagword { background:rgba(255,93,93,.28); color:#ffd7d7; padding:1px 5px; border-radius:6px; font-weight:800; }
+  .ring.pulse { animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.09); } }
+  .debrief-backdrop {
+    position:fixed; inset:0; z-index:20; display:grid; place-items:end center;
+    background:rgba(2,8,15,.72); backdrop-filter:blur(6px); padding:18px;
+  }
+  .debrief {
+    width:min(620px,100%); max-height:88vh; overflow:auto; border-radius:24px; padding:24px;
+    background:linear-gradient(180deg,#122a42,#0a1a29); border:1px solid var(--line);
+    box-shadow:0 40px 100px rgba(0,0,0,.6); animation:rise .38s cubic-bezier(.2,.9,.25,1.15);
+  }
+  @keyframes rise { from { opacity:0; transform:translateY(46px); } to { opacity:1; transform:none; } }
+  .debrief h3 { margin:0 0 6px; font-size:26px; }
+  .debrief .points { font-weight:900; color:var(--gold); font-size:18px; }
+  .debrief .quoted {
+    margin:16px 0; padding:16px; border-radius:16px; background:#07131f;
+    border:1px solid var(--line); line-height:1.7; color:#dcecf6;
+  }
+  .debrief h4 { margin:18px 0 6px; color:var(--accent); letter-spacing:.05em; text-transform:uppercase; font-size:13px; }
+  .debrief ul { margin:8px 0; padding-left:20px; line-height:1.65; color:#dcecf6; }
+  .debrief p { color:var(--muted); line-height:1.65; }
+  .debrief button { width:100%; margin-top:18px; }
+  .swipehint { text-align:center; color:var(--muted); font-size:13px; margin-top:8px; }
   @media (prefers-reduced-motion: reduce) {
     .message, .feedback { animation:none; }
     button { transition:none; }
@@ -188,6 +238,7 @@
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <div class="brand">
+    <div class="brandleft">
     <div class="mark" aria-hidden="true">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#03231a"/><path d="M8.5 12l2.4 2.4L15.6 9.6" stroke="#2ee6a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -195,10 +246,12 @@
       <small>Speck Interface Technologies</small>
       <div><strong>Speck Phish Hunt</strong></div>
     </div>
+    </div>
+    <button class="soundbtn" id="soundButton" type="button">Sound on</button>
   </div>
 
   <div class="layout">
-    <section>
+    <section class="hero">
       <span class="kicker">Cybersecurity training game</span>
       <h1>Spot the scam <span class="grad">before it spots you.</span></h1>
       <p class="lead">Ten messages land on your phone. Some are real. Some are traps built for Nigerian
@@ -257,6 +310,7 @@
           <div class="row">
             <button class="primary" id="startButton">Start the hunt</button>
           </div>
+          <div class="rankchip" id="rankChip">Rank: Novice</div>
           <p class="note" id="startNote">Correct answers stay on the server until you answer each round,
           so nobody can peek at them in the page. Scores are saved in an encrypted Rizzbase project.</p>
         </div>
@@ -306,6 +360,7 @@
             </button>
           </div>
           <p class="keys">Keyboard: press 1 for safe, 2 for scam</p>
+          <p class="swipehint">Or swipe the message left for scam, right for safe</p>
           <div id="feedback"></div>
         </div>
 
@@ -324,6 +379,7 @@
           <div id="breakdown"></div>
           <div class="row">
             <button class="primary" id="againButton">Play again</button>
+            <button id="shareButton" type="button">Share my result</button>
           </div>
           <p class="note">Scores and scenarios live in one encrypted Rizzbase project file.
           On the hosted version, that file syncs through a separate Rizzbase mini cloud account that holds only this game.</p>
@@ -345,6 +401,71 @@
   var liveScore = 0;
   var liveStreak = 0;
   var locked = false;
+  var soundOn = localStorage.getItem("speckSound") !== "off";
+  var audioCtx = null;
+  var lastTickSecond = -1;
+  var responseTimes = [];
+  var lastResult = null;
+
+  function tone(freq, ms, type, gain) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var amp = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      amp.gain.value = gain || 0.05;
+      osc.connect(amp); amp.connect(audioCtx.destination);
+      osc.start();
+      amp.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + ms / 1000);
+      osc.stop(audioCtx.currentTime + ms / 1000);
+    } catch (error) {}
+  }
+  function playCorrect() { tone(660, 140, "sine", 0.06); setTimeout(function(){ tone(880, 180, "sine", 0.06); }, 110); }
+  function playWrong() { tone(160, 260, "sawtooth", 0.045); }
+  function playClick() { tone(520, 60, "triangle", 0.035); }
+
+  function stats() {
+    try { return JSON.parse(localStorage.getItem("speckStats") || "{}"); } catch (error) { return {}; }
+  }
+  function rankFor(s) {
+    var games = s.games || 0;
+    var accuracy = s.total ? s.correct / s.total : 0;
+    if (games >= 10 && accuracy >= 0.85) return "Elite Hunter";
+    if (games >= 5 && accuracy >= 0.7) return "Hunter";
+    if (games >= 2) return "Analyst";
+    return "Novice";
+  }
+  function renderRank() {
+    var s = stats();
+    var accuracy = s.total ? Math.round(s.correct / s.total * 100) + "% accuracy" : "no games yet";
+    document.getElementById("rankChip").textContent =
+      "Rank: " + rankFor(s) + " · " + (s.games || 0) + " games · " + accuracy;
+  }
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function richBody(text, highlight) {
+    var html = escapeHtml(text);
+    html = html.replace(/([a-z0-9-]+\.(?:com|ng|xyz|top|click|io|co)(?:\/[a-z0-9/_-]*)?)/gi,
+      '<span class="fake-link">$1</span>');
+    if (highlight) {
+      ["OTP", "PIN", "BVN", "NIN", "fee", "urgent", "immediately", "today", "tonight", "now",
+       "do not call", "never share", "processing fee", "activation fee", "training fee"].forEach(function (word) {
+        html = html.replace(new RegExp("\\b(" + word + ")\\b", "gi"), '<span class="flagword">$1</span>');
+      });
+    }
+    return html;
+  }
+  function channelKind(channel) {
+    var c = String(channel).toLowerCase();
+    if (c.indexOf("whatsapp") >= 0 || c.indexOf("telegram") >= 0 || c.indexOf("instagram") >= 0) return "whatsapp";
+    if (c.indexOf("email") >= 0) return "email";
+    return "sms";
+  }
 
   function show(id) {
     ["startCard", "gameCard", "resultCard"].forEach(function (cardId) {
@@ -382,7 +503,24 @@
     pill.textContent = scenario.difficulty || "Medium";
     pill.className = "pill " + String(scenario.difficulty || "Medium").toLowerCase();
     document.getElementById("title").textContent = scenario.title;
-    document.getElementById("body").textContent = scenario.body;
+    var kind = channelKind(scenario.channel);
+    var cardEl = document.getElementById("messageCard");
+    cardEl.className = "message " + kind;
+    cardEl.style.transform = "";
+    var now = new Date();
+    var stamp = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    var meta = "";
+    if (kind === "email") {
+      meta = "<div class='emailhead'>From <b></b><br>To <b>Paul</b><br>Subject <b></b></div>";
+    }
+    document.getElementById("body").innerHTML = meta + richBody(scenario.body, false) +
+      "<div class='msgmeta'>" + stamp +
+      (kind === "whatsapp" ? " <span class='ticks'>✓✓</span>" : "") + "</div>";
+    if (kind === "email") {
+      var heads = document.querySelectorAll(".emailhead b");
+      heads[0].textContent = scenario.sender;
+      heads[2].textContent = scenario.title;
+    }
     var card = document.getElementById("messageCard");
     card.style.animation = "none";
     void card.offsetWidth;
@@ -408,6 +546,12 @@
     var colour = secondsLeft <= 5 ? "#ff5d5d" : secondsLeft <= 10 ? "#ffb340" : "#2ee6a8";
     ring.style.stroke = colour;
     fill.style.background = colour;
+    document.querySelector(".ring").classList.toggle("pulse", secondsLeft <= 5 && secondsLeft > 0);
+    var whole = Math.ceil(secondsLeft);
+    if (secondsLeft <= 5 && secondsLeft > 0 && whole !== lastTickSecond) {
+      lastTickSecond = whole;
+      tone(980, 45, "square", 0.018);
+    }
   }
 
   async function answer(verdict) {
@@ -416,6 +560,7 @@
     clearInterval(timer);
     var scenario = scenarios[index];
     var spent = Math.round(secondsLeft);
+    responseTimes.push(20 - secondsLeft);
     answers.push({ id: scenario.id, verdict: verdict, secondsLeft: spent });
     document.getElementById("verdicts").classList.add("hidden");
 
@@ -446,29 +591,32 @@
     var holder = document.getElementById("feedback");
     var last = index + 1 >= scenarios.length;
     if (feedback) {
-      var div = document.createElement("div");
-      div.className = "feedback " + (correct ? "good" : "bad");
-      div.setAttribute("aria-live", "polite");
-      div.innerHTML =
-        "<h3></h3><p class='points'></p><ul></ul><p class='lesson'></p>" +
-        "<button class='primary' id='nextButton'></button>";
-      div.querySelector("h3").textContent =
+      if (correct) playCorrect(); else playWrong();
+      var backdrop = document.createElement("div");
+      backdrop.className = "debrief-backdrop";
+      var flags = feedback.flags.map(function () { return "<li></li>"; }).join("");
+      backdrop.innerHTML =
+        "<div class='debrief' role='dialog' aria-live='polite'>" +
+        "<h3></h3><p class='points'></p>" +
+        "<div class='quoted'></div>" +
+        "<h4>Why this works on people</h4><ul>" + flags + "</ul>" +
+        "<h4>What a real one looks like</h4><p class='lesson'></p>" +
+        "<button class='primary' id='nextButton'></button></div>";
+      backdrop.querySelector("h3").textContent =
         (verdict === "timeout" ? "Time up. " : correct ? "Correct. " : "Missed it. ") +
         (feedback.wasScam ? "That was a scam." : "That was safe.");
-      div.querySelector(".points").textContent = correct
+      backdrop.querySelector(".points").textContent = correct
         ? "+" + (feedback.points + (liveStreak >= 3 ? 25 : 0)) + " points" + (liveStreak >= 3 ? " with streak bonus" : "")
         : "No points this round";
-      var list = div.querySelector("ul");
-      feedback.flags.forEach(function (flag) {
-        var item = document.createElement("li");
-        item.textContent = flag;
-        list.appendChild(item);
-      });
-      div.querySelector(".lesson").textContent = feedback.lesson;
-      div.querySelector("#nextButton").textContent = last ? "See my result" : "Next message";
-      holder.appendChild(div);
-      div.querySelector("#nextButton").addEventListener("click", next);
-      div.querySelector("#nextButton").focus();
+      backdrop.querySelector(".quoted").innerHTML = richBody(scenario.body, true);
+      var items = backdrop.querySelectorAll("li");
+      feedback.flags.forEach(function (flag, i) { items[i].textContent = flag; });
+      backdrop.querySelector(".lesson").textContent = feedback.lesson;
+      var nextButton = backdrop.querySelector("#nextButton");
+      nextButton.textContent = last ? "See my result" : "Next message";
+      holder.appendChild(backdrop);
+      nextButton.addEventListener("click", function () { playClick(); backdrop.remove(); next(); });
+      nextButton.focus();
     } else {
       next();
     }
@@ -495,6 +643,9 @@
       sessionId = data.sessionId;
       answers = [];
       results = [];
+      responseTimes = [];
+      document.body.classList.add("playing");
+      playClick();
       index = 0;
       liveScore = 0;
       liveStreak = 0;
@@ -596,6 +747,14 @@
       body: JSON.stringify({ name: playerName, answers: answers })
     });
     var result = await response.json();
+    lastResult = result;
+    var s = stats();
+    s.games = (s.games || 0) + 1;
+    s.correct = (s.correct || 0) + result.correct;
+    s.total = (s.total || 0) + result.total;
+    s.bestStreak = Math.max(s.bestStreak || 0, result.bestStreak);
+    localStorage.setItem("speckStats", JSON.stringify(s));
+    renderRank();
     countUp(document.getElementById("finalScore"), result.score);
     document.getElementById("finalGrade").textContent = result.grade;
     document.getElementById("correctLabel").textContent = result.correct + " of " + result.total + " correct";
@@ -645,6 +804,49 @@
     if (event.key === "1") answer("safe");
     if (event.key === "2") answer("scam");
   });
+  document.getElementById("soundButton").textContent = soundOn ? "Sound on" : "Sound off";
+  document.getElementById("soundButton").addEventListener("click", function () {
+    soundOn = !soundOn;
+    localStorage.setItem("speckSound", soundOn ? "on" : "off");
+    this.textContent = soundOn ? "Sound on" : "Sound off";
+    playClick();
+  });
+  document.getElementById("shareButton").addEventListener("click", async function () {
+    if (!lastResult) return;
+    var text = "I scored " + lastResult.score + " points on Speck Phish Hunt (" +
+      lastResult.correct + "/" + lastResult.total + " correct, " + lastResult.grade +
+      "). Spot the scam before it spots you: https://speck-phish-hunt.onrender.com/";
+    try {
+      if (navigator.share) await navigator.share({ title: "Speck Phish Hunt", text: text });
+      else {
+        await navigator.clipboard.writeText(text);
+        this.textContent = "Result copied";
+      }
+    } catch (error) {}
+  });
+  (function swipe() {
+    var card = document.getElementById("messageCard");
+    var startX = null;
+    card.addEventListener("pointerdown", function (event) { startX = event.clientX; });
+    card.addEventListener("pointermove", function (event) {
+      if (startX === null || locked) return;
+      var dx = event.clientX - startX;
+      card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 28 + "deg)";
+      card.style.borderColor = dx > 40 ? "#2ee6a8" : dx < -40 ? "#ff5d5d" : "";
+    });
+    function release(event) {
+      if (startX === null) return;
+      var dx = event.clientX - startX;
+      startX = null;
+      card.style.transform = "";
+      card.style.borderColor = "";
+      if (!locked && dx > 90) answer("safe");
+      else if (!locked && dx < -90) answer("scam");
+    }
+    card.addEventListener("pointerup", release);
+    card.addEventListener("pointercancel", release);
+  })();
+  renderRank();
   loadSideBoard();
 </script>
 </body>

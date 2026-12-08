@@ -37,6 +37,7 @@ class GameDb {
     this.db = null;
     this.lobbies = {};
     this.writeQueue = Promise.resolve();
+    this.scenarioCache = null;
   }
 
   async open() {
@@ -111,10 +112,13 @@ class GameDb {
       if (this.cloud.enabled) await this.cloud.push(this.projectPath);
     }
     this.pulledAtStart = pulled;
+    // Cache the bank in memory. Rounds and feedback then never reopen the
+    // encrypted project; Rizzbase is touched only for seeding and scores.
+    this.scenarioCache = await this.readScenarios();
     return this;
   }
 
-  async scenarios() {
+  async readScenarios() {
     const yaps = await this.db.listYaps(this.lobbies.scenarios.id);
     const scenarios = [];
     for (const yap of yaps) {
@@ -123,6 +127,11 @@ class GameDb {
       else if (data.id && data.body) scenarios.push(data);
     }
     return scenarios;
+  }
+
+  async scenarios() {
+    if (!this.scenarioCache) this.scenarioCache = await this.readScenarios();
+    return this.scenarioCache;
   }
 
   async leaderboard(limit = 10) {
