@@ -209,8 +209,7 @@
     background:rgba(255,209,102,.08); padding:8px 14px; border-radius:999px;
     font-size:14px; font-weight:800;
   }
-  .message { touch-action:pan-y; user-select:none; cursor:grab; }
-  .message:active { cursor:grabbing; }
+  .message { touch-action:pan-y; user-select:none; }
   .message.whatsapp { background:#0b241c; border-color:#14532d; border-radius:18px 18px 18px 6px; }
   .message.sms { background:#101c2a; border-radius:18px 18px 18px 6px; }
   .message.email { background:#0d1b2e; }
@@ -849,7 +848,7 @@
             <button type="button" id="markToggle">Mark red flags</button>
           </div>
           <p class="keys">Keyboard: press 1 for safe, 2 for suspicious, 3 for scam</p>
-          <p class="swipehint">Or swipe the message left for scam, right for safe</p>
+          <p class="swipehint">Tap Safe, Suspicious or Scam to answer</p>
           <div id="feedback"></div>
         </div>
 
@@ -1569,55 +1568,6 @@
       }
     } catch (error) {}
   });
-  (function swipe() {
-    var card = document.getElementById("messageCard");
-    var startX = null;
-    var startY = null;
-    var scrolling = false;
-    function reset() {
-      startX = null;
-      startY = null;
-      scrolling = false;
-      card.style.transform = "";
-      card.style.borderColor = "";
-    }
-    card.addEventListener("pointerdown", function (event) {
-      startX = event.clientX;
-      startY = event.clientY;
-      scrolling = false;
-    });
-    card.addEventListener("pointermove", function (event) {
-      if (startX === null || locked || scrolling) return;
-      var dx = event.clientX - startX;
-      var dy = event.clientY - startY;
-      // A vertical move means the player is scrolling the page, never answering.
-      if (Math.abs(dy) > 18 && Math.abs(dy) >= Math.abs(dx)) {
-        scrolling = true;
-        card.style.transform = "";
-        card.style.borderColor = "";
-        return;
-      }
-      if (Math.abs(dx) < 12) return;
-      card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 28 + "deg)";
-      card.style.borderColor = dx > 40 ? "#10b981" : dx < -40 ? "#f43f5e" : "";
-    });
-    function release(event) {
-      if (startX === null) return;
-      var dx = event.clientX - startX;
-      var dy = event.clientY - startY;
-      var wasScrolling = scrolling;
-      reset();
-      if (wasScrolling || locked) return;
-      // Only a clear sideways swipe answers. Diagonal scrolls never do.
-      if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 2.2) {
-        answer(dx > 0 ? "safe" : "scam");
-      }
-    }
-    card.addEventListener("pointerup", release);
-    // The browser cancels the pointer when a scroll takes over. That must
-    // never count as an answer.
-    card.addEventListener("pointercancel", reset);
-  })();
   document.getElementById("phoneClock").textContent =
     new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   document.getElementById("resetStats").addEventListener("click", function () {
