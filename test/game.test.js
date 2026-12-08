@@ -3,7 +3,7 @@
 const assert = require("node:assert");
 const { SCENARIOS, publicScenario, pickScenarios, gradeAnswers } = require("../game.js");
 
-assert.ok(SCENARIOS.length >= 16);
+assert.ok(SCENARIOS.length >= 24);
 assert.ok(SCENARIOS.some((s) => s.isScam));
 assert.ok(SCENARIOS.some((s) => !s.isScam));
 

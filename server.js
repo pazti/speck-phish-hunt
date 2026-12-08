@@ -3,6 +3,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const { GameDb } = require("./db.js");
 const { publicScenario, pickScenarios, gradeAnswers } = require("./game.js");
 
@@ -45,6 +46,14 @@ function readJson(request) {
 async function createServer(options = {}) {
   const db = options.db || await new GameDb(options.dbOptions || {}).open();
   const indexPath = path.join(__dirname, "public", "index.html");
+  const sessions = new Map();
+
+  function pruneSessions() {
+    const cutoff = Date.now() - 30 * 60 * 1000;
+    for (const [id, session] of sessions) {
+      if (session.createdAt < cutoff) sessions.delete(id);
+    }
+  }
 
   const server = http.createServer(async (request, response) => {
     try {
@@ -62,12 +71,46 @@ async function createServer(options = {}) {
       }
 
       if (request.method === "GET" && url.pathname === "/api/scenarios") {
+        pruneSessions();
         const all = await db.scenarios();
         const picked = pickScenarios(all, ROUNDS);
+        const sessionId = crypto.randomUUID();
+        sessions.set(sessionId, {
+          createdAt: Date.now(),
+          ids: new Set(picked.map((s) => s.id)),
+          answered: new Set()
+        });
         sendJson(response, 200, {
+          sessionId,
           rounds: picked.length,
           secondsPerRound: 20,
           scenarios: picked.map(publicScenario)
+        });
+        return;
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/feedback") {
+        const body = await readJson(request);
+        const session = sessions.get(String(body.sessionId || ""));
+        if (!session || !session.ids.has(body.id)) {
+          sendJson(response, 400, { error: "That round is not part of this game." });
+          return;
+        }
+        if (session.answered.has(body.id)) {
+          sendJson(response, 409, { error: "That round was already answered." });
+          return;
+        }
+        session.answered.add(body.id);
+        const all = await db.scenarios();
+        const scenario = all.find((s) => s.id === body.id);
+        const correct = (body.verdict === "scam") === scenario.isScam;
+        const secondsLeft = Math.max(0, Math.min(20, Number(body.secondsLeft) || 0));
+        sendJson(response, 200, {
+          correct,
+          wasScam: scenario.isScam,
+          points: correct ? 100 + Math.round(secondsLeft * 2) : 0,
+          flags: scenario.flags,
+          lesson: scenario.lesson
         });
         return;
       }

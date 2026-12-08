@@ -70,11 +70,14 @@ class GameDb {
     }
 
     const seeded = await this.db.listYaps(this.lobbies.scenarios.id);
-    if (!seeded.length) {
-      for (const scenario of SCENARIOS) {
+    const seededIds = new Set(seeded.map((yap) => yap.data && yap.data.id));
+    const missing = SCENARIOS.filter((scenario) => !seededIds.has(scenario.id));
+    if (missing.length) {
+      for (const scenario of missing) {
         await this.db.createYap(this.lobbies.scenarios.id, scenario.id, scenario);
       }
-      console.log("Seeded " + SCENARIOS.length + " scenarios into Rizzbase.");
+      console.log("Seeded " + missing.length + " new scenarios into Rizzbase. Bank now holds " +
+        (seeded.length + missing.length) + ".");
       if (this.cloud.enabled) await this.cloud.push(this.projectPath);
     }
     this.pulledAtStart = pulled;

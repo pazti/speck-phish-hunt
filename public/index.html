@@ -6,134 +6,345 @@
 <title>Speck Phish Hunt. Spot the scam before it spots you</title>
 <style>
   :root {
-    --bg:#071018; --panel:#0d1b28; --panel2:#112636; --line:#1e3a4f;
-    --text:#eef6fb; --muted:#a9c2d4; --accent:#2ee6a8; --danger:#ff5d5d; --warn:#ffb340;
+    --bg:#050d16; --panel:#0b1a29; --panel2:#0f2438; --line:#1d3d57;
+    --text:#f2f8fc; --muted:#a9c2d4; --accent:#2ee6a8; --accent2:#38bdf8;
+    --danger:#ff5d5d; --warn:#ffb340; --gold:#ffd166;
   }
   * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
   body {
-    margin:0; color:var(--text);
-    background:radial-gradient(1000px 500px at 50% -10%, #12314a, var(--bg));
+    margin:0; color:var(--text); overflow-x:hidden;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(56,189,248,.22), transparent 60%),
+      radial-gradient(800px 520px at 0% 0%, rgba(46,230,168,.16), transparent 55%),
+      linear-gradient(180deg, #071625, var(--bg) 55%);
     font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .wrap { max-width:880px; margin:0 auto; padding:28px 18px 56px; }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+    background:
+      linear-gradient(rgba(56,189,248,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,.06) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(900px 600px at 50% 0%, black, transparent 75%);
+  }
+  .wrap { position:relative; max-width:1160px; margin:0 auto; padding:26px 20px 64px; }
   .brand { display:flex; align-items:center; gap:14px; }
   .mark {
-    width:52px; height:52px; border-radius:14px; display:grid; place-items:center;
-    background:linear-gradient(145deg,#17b98a,#0b6e5a); font-size:28px; font-weight:800;
-    box-shadow:0 10px 30px rgba(46,230,168,.25);
+    width:54px; height:54px; border-radius:16px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#1ed39a,#0b6e5a);
+    box-shadow:0 14px 34px rgba(46,230,168,.35), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .brand small { color:var(--muted); letter-spacing:.14em; text-transform:uppercase; font-size:11px; }
-  h1 { font-size:clamp(32px,6vw,54px); line-height:1.05; margin:22px 0 10px; }
-  h1 span { color:var(--accent); }
-  .lead { color:var(--muted); font-size:18px; line-height:1.55; max-width:700px; }
-  .card {
+  .brand small { color:var(--muted); letter-spacing:.16em; text-transform:uppercase; font-size:11px; font-weight:700; }
+  .brand strong { font-size:21px; }
+  .layout { display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:start; margin-top:34px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  .kicker {
+    display:inline-flex; gap:8px; align-items:center; color:var(--accent);
+    border:1px solid rgba(46,230,168,.4); background:rgba(46,230,168,.08);
+    padding:7px 13px; border-radius:999px; font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  }
+  h1 { font-size:clamp(40px,6vw,68px); line-height:1.02; margin:18px 0 14px; letter-spacing:-.02em; }
+  h1 .grad {
+    background:linear-gradient(92deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead { color:var(--muted); font-size:19px; line-height:1.6; max-width:560px; }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+  .chip {
+    border:1px solid var(--line); background:rgba(11,26,41,.75); border-radius:14px;
+    padding:12px 16px; min-width:118px;
+  }
+  .chip b { display:block; font-size:22px; }
+  .chip span { color:var(--muted); font-size:13px; }
+  .how { margin-top:26px; display:grid; gap:12px; max-width:560px; }
+  .step { display:flex; gap:14px; align-items:flex-start; }
+  .step i {
+    flex:0 0 34px; width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+    background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35);
+    color:var(--accent2); font-style:normal; font-weight:850;
+  }
+  .step p { margin:4px 0 0; color:var(--muted); line-height:1.55; }
+  .step p b { color:var(--text); }
+  .board {
+    margin-top:28px; max-width:560px; border:1px solid var(--line); border-radius:18px;
+    background:rgba(11,26,41,.72); padding:18px 20px; backdrop-filter:blur(8px);
+  }
+  .board h3 { margin:0 0 8px; font-size:16px; letter-spacing:.04em; }
+  .phone {
+    position:relative; border-radius:34px; padding:14px;
+    background:linear-gradient(165deg,#16324c,#081623 60%);
+    border:1px solid #2a4d6e;
+    box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 6px rgba(56,189,248,.05), 0 0 90px rgba(46,230,168,.12);
+  }
+  .phone::before {
+    content:""; position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    width:110px; height:22px; border-radius:999px; background:#04101c; border:1px solid #1d3d57;
+  }
+  .screen {
+    border-radius:24px; overflow:hidden; margin-top:22px;
     background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line); border-radius:20px; padding:22px; margin-top:22px;
-    box-shadow:0 24px 60px rgba(0,0,0,.35);
+    border:1px solid var(--line); padding:22px; min-height:560px;
   }
-  label { font-weight:700; display:block; margin-bottom:10px; }
+  .hidden { display:none !important; }
+  label { font-weight:750; display:block; margin-bottom:10px; }
   input {
-    width:100%; border-radius:14px; border:1px solid var(--line); background:#08131d;
-    color:var(--text); padding:14px; font:inherit;
+    width:100%; border-radius:14px; border:1px solid var(--line); background:#07131f;
+    color:var(--text); padding:15px; font:inherit; font-size:17px;
   }
   input:focus { outline:2px solid var(--accent); outline-offset:2px; }
   button {
-    border:1px solid var(--line); background:#0a1a28; color:var(--text);
-    padding:13px 20px; border-radius:999px; font:inherit; font-weight:700; cursor:pointer;
+    border:1px solid var(--line); background:#0a1c2c; color:var(--text);
+    padding:14px 22px; border-radius:999px; font:inherit; font-weight:800; cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
-  button:hover { border-color:var(--accent); }
-  button.primary { background:var(--accent); color:#04241a; border-color:var(--accent); }
-  button.safe { background:#0d3b2e; border-color:#1d7a5f; flex:1; font-size:18px; }
-  button.scam { background:#451a1a; border-color:#8f3434; flex:1; font-size:18px; }
+  button:hover { transform:translateY(-1px); border-color:var(--accent); }
+  button:active { transform:translateY(0); }
+  button.primary {
+    background:linear-gradient(92deg,var(--accent),#17b98a); color:#03231a; border:none;
+    box-shadow:0 12px 30px rgba(46,230,168,.35); width:100%; font-size:18px; padding:16px;
+  }
   .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
-  .hidden { display:none !important; }
-  .meta { display:flex; justify-content:space-between; gap:12px; color:var(--muted); flex-wrap:wrap; }
-  .timerbar { height:10px; background:#08131d; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:14px 0 18px; }
-  .timerfill { height:100%; width:100%; background:var(--accent); transition:width .2s linear; }
-  .message {
-    background:#08131d; border:1px solid var(--line); border-radius:16px; padding:18px;
-  }
-  .channel { color:var(--accent); font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
-  .sender { color:var(--muted); margin-top:6px; }
-  .message h2 { margin:12px 0 8px; font-size:24px; }
-  .message p { color:#d9eaf4; line-height:1.65; font-size:17px; margin:0; overflow-wrap:anywhere; }
-  .score { font-size:52px; font-weight:850; line-height:1; }
-  .grade { color:var(--accent); font-size:24px; font-weight:800; margin-top:8px; }
-  .review { border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:12px; background:rgba(8,19,29,.55); }
-  .review strong { display:block; margin-bottom:6px; }
-  .review p, .review li { color:var(--muted); line-height:1.55; }
-  .right { color:var(--accent); font-weight:800; }
-  .wrong { color:var(--danger); font-weight:800; }
-  table { width:100%; border-collapse:collapse; margin-top:12px; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
-  th { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
-  .note { color:var(--muted); line-height:1.6; font-size:14px; margin-top:18px; }
+  .note { color:var(--muted); line-height:1.6; font-size:14px; margin-top:16px; }
   .error { color:var(--danger); font-weight:700; }
+  .hud { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .hud .round { color:var(--muted); font-weight:700; font-size:14px; letter-spacing:.05em; text-transform:uppercase; }
+  .hud .live { display:flex; gap:14px; font-weight:850; }
+  .hud .live span small { display:block; color:var(--muted); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .dots { display:flex; gap:6px; margin:16px 0 4px; }
+  .dots i { flex:1; height:6px; border-radius:999px; background:#16324c; transition:background .3s ease; }
+  .dots i.done { background:var(--accent); }
+  .dots i.missed { background:var(--danger); }
+  .dots i.now { background:var(--accent2); }
+  .timerrow { display:flex; align-items:center; gap:16px; margin:14px 0 6px; }
+  .ring { position:relative; width:64px; height:64px; flex:0 0 64px; }
+  .ring svg { transform:rotate(-90deg); }
+  .ring b { position:absolute; inset:0; display:grid; place-items:center; font-size:20px; }
+  .timerbar { flex:1; height:10px; background:#07131f; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .timerfill { height:100%; width:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .2s linear; }
+  .message {
+    margin-top:16px; background:#07131f; border:1px solid var(--line); border-radius:20px;
+    padding:18px; position:relative; animation:slidein .35s ease;
+  }
+  @keyframes slidein { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  .msghead { display:flex; gap:12px; align-items:center; }
+  .avatar {
+    width:46px; height:46px; border-radius:50%; flex:0 0 46px; display:grid; place-items:center;
+    font-weight:850; color:#04101c; background:linear-gradient(145deg,var(--gold),#ff9f43);
+  }
+  .sender { font-weight:800; overflow-wrap:anywhere; }
+  .channel { color:var(--muted); font-size:13px; }
+  .pills { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+  .pill {
+    font-size:11px; font-weight:850; letter-spacing:.08em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted);
+  }
+  .pill.easy { color:var(--accent); border-color:rgba(46,230,168,.45); }
+  .pill.medium { color:var(--warn); border-color:rgba(255,179,64,.45); }
+  .pill.hard { color:var(--danger); border-color:rgba(255,93,93,.45); }
+  .message h2 { margin:16px 0 8px; font-size:24px; line-height:1.2; }
+  .message p { color:#dcecf6; line-height:1.68; font-size:17px; margin:0; overflow-wrap:anywhere; }
+  .verdicts { display:flex; gap:12px; margin-top:18px; }
+  .verdicts button { flex:1; font-size:19px; padding:18px 10px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  button.safe { background:linear-gradient(160deg,#0e4d3a,#0a3527); border-color:#1d7a5f; }
+  button.scam { background:linear-gradient(160deg,#5a2020,#3d1515); border-color:#8f3434; }
+  .verdicts button:disabled { opacity:.45; cursor:default; transform:none; }
+  .keys { text-align:center; color:var(--muted); font-size:13px; margin-top:10px; }
+  .feedback { margin-top:16px; border-radius:18px; padding:18px; animation:slidein .35s ease; border:1px solid; }
+  .feedback.good { background:rgba(46,230,168,.09); border-color:rgba(46,230,168,.5); }
+  .feedback.bad { background:rgba(255,93,93,.09); border-color:rgba(255,93,93,.5); }
+  .feedback h3 { margin:0 0 6px; font-size:21px; }
+  .feedback .points { font-weight:850; color:var(--gold); }
+  .feedback ul { margin:10px 0; padding-left:20px; color:#dcecf6; line-height:1.6; }
+  .feedback .lesson { color:var(--muted); line-height:1.6; margin:0; }
+  .feedback button { width:100%; margin-top:16px; }
+  .score { font-size:64px; font-weight:900; line-height:1; letter-spacing:-.02em; }
+  .grade { color:var(--accent); font-size:26px; font-weight:850; margin-top:8px; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:20px; }
+  .tile { border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center; background:rgba(7,19,31,.6); }
+  .tile b { display:block; font-size:24px; }
+  .tile span { color:var(--muted); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+  details.review { border:1px solid var(--line); border-radius:14px; padding:13px 16px; margin-top:10px; background:rgba(7,19,31,.55); }
+  details.review summary { cursor:pointer; font-weight:750; line-height:1.45; }
+  details.review p, details.review li { color:var(--muted); line-height:1.6; }
+  .right { color:var(--accent); font-weight:850; }
+  .wrong { color:var(--danger); font-weight:850; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+  .rank { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:850; background:#16324c; }
+  .rank.r1 { background:var(--gold); color:#3a2a00; }
+  .rank.r2 { background:#cfd8e3; color:#22303f; }
+  .rank.r3 { background:#e0a370; color:#3d2408; }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  .shieldart { margin-top:8px; }
+  @media (prefers-reduced-motion: reduce) {
+    .message, .feedback { animation:none; }
+    button { transition:none; }
+  }
 </style>
 </head>
 <body>
+<canvas id="confetti"></canvas>
 <div class="wrap">
   <div class="brand">
-    <div class="mark">S</div>
+    <div class="mark" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#03231a"/><path d="M8.5 12l2.4 2.4L15.6 9.6" stroke="#2ee6a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
     <div>
       <small>Speck Interface Technologies</small>
-      <div style="font-weight:800;font-size:20px">Speck Phish Hunt</div>
+      <div><strong>Speck Phish Hunt</strong></div>
     </div>
   </div>
 
-  <h1>Spot the scam <span>before it spots you.</span></h1>
-  <p class="lead">Ten messages. Twenty seconds each. Decide which ones are safe and which ones are scams.
-  Every answer is explained, and your score is saved in an encrypted Rizzbase project.</p>
+  <div class="layout">
+    <section>
+      <span class="kicker">Cybersecurity training game</span>
+      <h1>Spot the scam <span class="grad">before it spots you.</span></h1>
+      <p class="lead">Ten messages land on your phone. Some are real. Some are traps built for Nigerian
+      bank alerts, grants, jobs and family emergencies. You have twenty seconds on each one, and every
+      answer is explained the moment you choose.</p>
 
-  <section class="card" id="startCard">
-    <label for="playerName">Your name for the leaderboard</label>
-    <input id="playerName" maxlength="32" placeholder="Example: Paul" autocomplete="name">
-    <div class="row">
-      <button class="primary" id="startButton">Start the hunt</button>
-    </div>
-    <p class="note" id="startNote">The correct answers stay on the server until you finish, so nobody can peek at them in the page.</p>
-  </section>
+      <div class="chips">
+        <div class="chip"><b>10</b><span>rounds per game</span></div>
+        <div class="chip"><b>20s</b><span>on the clock</span></div>
+        <div class="chip"><b>24</b><span>scenario bank</span></div>
+        <div class="chip"><b>100%</b><span>encrypted scores</span></div>
+      </div>
 
-  <section class="card hidden" id="gameCard">
-    <div class="meta">
-      <span id="roundLabel"></span>
-      <span id="timerLabel"></span>
-    </div>
-    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
-    <div class="message">
-      <div class="channel" id="channel"></div>
-      <div class="sender" id="sender"></div>
-      <h2 id="title"></h2>
-      <p id="body"></p>
-    </div>
-    <div class="row">
-      <button class="safe" id="safeButton">Safe</button>
-      <button class="scam" id="scamButton">Scam</button>
-    </div>
-  </section>
+      <div class="how">
+        <div class="step"><i>1</i><p><b>Read like a target.</b> Check the sender, the link, the pressure and what the message wants from you.</p></div>
+        <div class="step"><i>2</i><p><b>Call it fast.</b> Safe or scam, before the timer drains. Speed and streaks earn bonus points.</p></div>
+        <div class="step"><i>3</i><p><b>Learn the trick.</b> Instant feedback names every warning sign, so the next real one cannot fool you.</p></div>
+      </div>
 
-  <section class="card hidden" id="resultCard">
-    <div class="meta"><span>Your result</span><span id="correctLabel"></span></div>
-    <div class="score" id="finalScore" style="margin-top:14px"></div>
-    <div class="grade" id="finalGrade"></div>
-    <div id="breakdown"></div>
-    <h2 style="margin-top:26px">Leaderboard</h2>
-    <div id="leaderboard"></div>
-    <div class="row">
-      <button class="primary" id="againButton">Play again</button>
-    </div>
-    <p class="note">Scores and scenarios live in one encrypted Rizzbase project file.
-    On the hosted version, that file syncs through a separate Rizzbase mini cloud account that holds only this game.</p>
-  </section>
+      <div class="board">
+        <h3>Top hunters</h3>
+        <div id="sideBoard"><p class="note" style="margin:0">Loading the leaderboard.</p></div>
+      </div>
+    </section>
+
+    <section class="phone" aria-label="Game">
+      <div class="screen">
+        <div id="startCard">
+          <svg class="shieldart" width="100%" height="150" viewBox="0 0 420 150" role="img" aria-label="Shield guarding a phone from scam messages">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2ee6a8"/><stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="210" cy="75" r="66" fill="none" stroke="#1d3d57" stroke-width="1.5"/>
+            <circle cx="210" cy="75" r="48" fill="none" stroke="#1d3d57" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <rect x="178" y="22" width="64" height="106" rx="14" fill="#07131f" stroke="url(#g1)" stroke-width="2.5"/>
+            <rect x="190" y="44" width="40" height="7" rx="3.5" fill="#2ee6a8" opacity=".85"/>
+            <rect x="190" y="60" width="40" height="7" rx="3.5" fill="#38bdf8" opacity=".6"/>
+            <rect x="190" y="76" width="27" height="7" rx="3.5" fill="#a9c2d4" opacity=".5"/>
+            <path d="M210 92l17 6v12c0 11-7.2 20.4-17 24-9.8-3.6-17-13-17-24V98l17-6z" fill="url(#g1)"/>
+            <path d="M202.5 112l5.2 5.2 10-10.4" stroke="#03231a" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g font-family="inherit" font-size="12" font-weight="700">
+              <rect x="18" y="30" width="118" height="34" rx="12" fill="#3d1515" stroke="#8f3434"/>
+              <text x="34" y="52" fill="#ffb3b3">Send your OTP</text>
+              <rect x="284" y="30" width="118" height="34" rx="12" fill="#3d1515" stroke="#8f3434"/>
+              <text x="300" y="52" fill="#ffb3b3">Pay claim fee</text>
+              <rect x="30" y="96" width="104" height="34" rx="12" fill="#0a3527" stroke="#1d7a5f"/>
+              <text x="48" y="118" fill="#9ff0d4">Transfer done</text>
+              <rect x="292" y="96" width="104" height="34" rx="12" fill="#0a3527" stroke="#1d7a5f"/>
+              <text x="310" y="118" fill="#9ff0d4">Never share it</text>
+            </g>
+          </svg>
+          <label for="playerName">Your name for the leaderboard</label>
+          <input id="playerName" maxlength="32" placeholder="Example: Paul" autocomplete="name">
+          <div class="row">
+            <button class="primary" id="startButton">Start the hunt</button>
+          </div>
+          <p class="note" id="startNote">Correct answers stay on the server until you answer each round,
+          so nobody can peek at them in the page. Scores are saved in an encrypted Rizzbase project.</p>
+        </div>
+
+        <div id="gameCard" class="hidden">
+          <div class="hud">
+            <span class="round" id="roundLabel"></span>
+            <div class="live">
+              <span><small>Score</small><b id="liveScore">0</b></span>
+              <span><small>Streak</small><b id="liveStreak">0</b></span>
+            </div>
+          </div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+          <div class="timerrow">
+            <div class="ring" aria-hidden="true">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" fill="none" stroke="#16324c" stroke-width="6"/>
+                <circle id="ringFill" cx="32" cy="32" r="27" fill="none" stroke="#2ee6a8" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="0"/>
+              </svg>
+              <b id="timerLabel">20</b>
+            </div>
+            <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+          </div>
+
+          <div class="message" id="messageCard">
+            <div class="msghead">
+              <div class="avatar" id="avatar">?</div>
+              <div>
+                <div class="sender" id="sender"></div>
+                <div class="channel" id="channel"></div>
+              </div>
+              <div class="pills"><span class="pill" id="difficulty"></span></div>
+            </div>
+            <h2 id="title"></h2>
+            <p id="body"></p>
+          </div>
+
+          <div class="verdicts" id="verdicts">
+            <button class="safe" id="safeButton">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#2ee6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Safe
+            </button>
+            <button class="scam" id="scamButton">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3z" stroke="#ff8a8a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="#ff8a8a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="#ff8a8a"/></svg>
+              Scam
+            </button>
+          </div>
+          <p class="keys">Keyboard: press 1 for safe, 2 for scam</p>
+          <div id="feedback"></div>
+        </div>
+
+        <div id="resultCard" class="hidden">
+          <div class="hud"><span class="round">Your result</span><span class="round" id="correctLabel"></span></div>
+          <div class="score" id="finalScore" style="margin-top:16px">0</div>
+          <div class="grade" id="finalGrade"></div>
+          <div class="tiles">
+            <div class="tile"><b id="tileCorrect">0</b><span>Correct</span></div>
+            <div class="tile"><b id="tileStreak">0</b><span>Best streak</span></div>
+            <div class="tile"><b id="tileAccuracy">0%</b><span>Accuracy</span></div>
+          </div>
+          <h3 style="margin:24px 0 4px">Leaderboard</h3>
+          <div id="leaderboard"></div>
+          <h3 style="margin:24px 0 4px">Round review</h3>
+          <div id="breakdown"></div>
+          <div class="row">
+            <button class="primary" id="againButton">Play again</button>
+          </div>
+          <p class="note">Scores and scenarios live in one encrypted Rizzbase project file.
+          On the hosted version, that file syncs through a separate Rizzbase mini cloud account that holds only this game.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script>
   var scenarios = [];
   var answers = [];
+  var results = [];
   var index = 0;
   var secondsLeft = 20;
   var timer = null;
   var playerName = "Player";
+  var sessionId = "";
+  var liveScore = 0;
+  var liveStreak = 0;
+  var locked = false;
 
   function show(id) {
     ["startCard", "gameCard", "resultCard"].forEach(function (cardId) {
@@ -141,33 +352,129 @@
     });
   }
 
+  function initials(name) {
+    var parts = String(name || "?").replace(/[^a-zA-Z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+
+  function renderDots() {
+    var holder = document.getElementById("dots");
+    holder.innerHTML = "";
+    scenarios.forEach(function (_, i) {
+      var dot = document.createElement("i");
+      if (i < results.length) dot.className = results[i] ? "done" : "missed";
+      else if (i === index) dot.className = "now";
+      holder.appendChild(dot);
+    });
+  }
+
   function renderRound() {
     var scenario = scenarios[index];
+    locked = false;
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("verdicts").classList.remove("hidden");
     document.getElementById("roundLabel").textContent = "Round " + (index + 1) + " of " + scenarios.length;
+    document.getElementById("avatar").textContent = initials(scenario.sender);
+    document.getElementById("sender").textContent = scenario.sender;
     document.getElementById("channel").textContent = scenario.channel;
-    document.getElementById("sender").textContent = "From: " + scenario.sender;
+    var pill = document.getElementById("difficulty");
+    pill.textContent = scenario.difficulty || "Medium";
+    pill.className = "pill " + String(scenario.difficulty || "Medium").toLowerCase();
     document.getElementById("title").textContent = scenario.title;
     document.getElementById("body").textContent = scenario.body;
+    var card = document.getElementById("messageCard");
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "";
+    renderDots();
     secondsLeft = 20;
     updateTimer();
     clearInterval(timer);
     timer = setInterval(function () {
-      secondsLeft = Math.max(0, secondsLeft - 0.2);
+      secondsLeft = Math.max(0, secondsLeft - 0.1);
       updateTimer();
       if (secondsLeft <= 0) answer("timeout");
-    }, 200);
+    }, 100);
   }
 
   function updateTimer() {
-    document.getElementById("timerLabel").textContent = Math.ceil(secondsLeft) + " seconds left";
+    document.getElementById("timerLabel").textContent = Math.ceil(secondsLeft);
+    var ratio = secondsLeft / 20;
     var fill = document.getElementById("timerFill");
-    fill.style.width = (secondsLeft / 20 * 100) + "%";
-    fill.style.background = secondsLeft <= 5 ? "var(--danger)" : secondsLeft <= 10 ? "var(--warn)" : "var(--accent)";
+    fill.style.width = (ratio * 100) + "%";
+    var ring = document.getElementById("ringFill");
+    ring.style.strokeDashoffset = String(169.6 * (1 - ratio));
+    var colour = secondsLeft <= 5 ? "#ff5d5d" : secondsLeft <= 10 ? "#ffb340" : "#2ee6a8";
+    ring.style.stroke = colour;
+    fill.style.background = colour;
   }
 
-  function answer(verdict) {
+  async function answer(verdict) {
+    if (locked) return;
+    locked = true;
     clearInterval(timer);
-    answers.push({ id: scenarios[index].id, verdict: verdict, secondsLeft: Math.round(secondsLeft) });
+    var scenario = scenarios[index];
+    var spent = Math.round(secondsLeft);
+    answers.push({ id: scenario.id, verdict: verdict, secondsLeft: spent });
+    document.getElementById("verdicts").classList.add("hidden");
+
+    var feedback = null;
+    try {
+      var response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId: sessionId, id: scenario.id, verdict: verdict, secondsLeft: spent })
+      });
+      if (response.ok) feedback = await response.json();
+    } catch (error) {
+      feedback = null;
+    }
+
+    var correct = feedback ? feedback.correct : false;
+    results.push(correct);
+    if (correct) {
+      liveStreak += 1;
+      liveScore += feedback.points + (liveStreak >= 3 ? 25 : 0);
+    } else {
+      liveStreak = 0;
+    }
+    document.getElementById("liveScore").textContent = liveScore;
+    document.getElementById("liveStreak").textContent = liveStreak;
+    renderDots();
+
+    var holder = document.getElementById("feedback");
+    var last = index + 1 >= scenarios.length;
+    if (feedback) {
+      var div = document.createElement("div");
+      div.className = "feedback " + (correct ? "good" : "bad");
+      div.setAttribute("aria-live", "polite");
+      div.innerHTML =
+        "<h3></h3><p class='points'></p><ul></ul><p class='lesson'></p>" +
+        "<button class='primary' id='nextButton'></button>";
+      div.querySelector("h3").textContent =
+        (verdict === "timeout" ? "Time up. " : correct ? "Correct. " : "Missed it. ") +
+        (feedback.wasScam ? "That was a scam." : "That was safe.");
+      div.querySelector(".points").textContent = correct
+        ? "+" + (feedback.points + (liveStreak >= 3 ? 25 : 0)) + " points" + (liveStreak >= 3 ? " with streak bonus" : "")
+        : "No points this round";
+      var list = div.querySelector("ul");
+      feedback.flags.forEach(function (flag) {
+        var item = document.createElement("li");
+        item.textContent = flag;
+        list.appendChild(item);
+      });
+      div.querySelector(".lesson").textContent = feedback.lesson;
+      div.querySelector("#nextButton").textContent = last ? "See my result" : "Next message";
+      holder.appendChild(div);
+      div.querySelector("#nextButton").addEventListener("click", next);
+      div.querySelector("#nextButton").focus();
+    } else {
+      next();
+    }
+  }
+
+  function next() {
     index += 1;
     if (index < scenarios.length) renderRound();
     else submit();
@@ -176,71 +483,169 @@
   async function start() {
     playerName = document.getElementById("playerName").value.trim() || "Player";
     var note = document.getElementById("startNote");
-    note.textContent = "Loading your messages. The hosted server may need a moment to wake.";
+    var button = document.getElementById("startButton");
+    button.disabled = true;
+    button.textContent = "Loading your messages";
+    note.textContent = "The hosted server may need a moment to wake.";
     try {
       var response = await fetch("/api/scenarios");
       if (!response.ok) throw new Error("load failed");
       var data = await response.json();
       scenarios = data.scenarios;
+      sessionId = data.sessionId;
       answers = [];
+      results = [];
       index = 0;
+      liveScore = 0;
+      liveStreak = 0;
+      document.getElementById("liveScore").textContent = "0";
+      document.getElementById("liveStreak").textContent = "0";
       show("gameCard");
       renderRound();
     } catch (error) {
       note.innerHTML = '<span class="error">The game could not load. Please try again in a moment.</span>';
+    } finally {
+      button.disabled = false;
+      button.textContent = "Start the hunt";
     }
+  }
+
+  function boardHtml(entries) {
+    if (!entries || !entries.length) return "<p class='note'>No scores yet. Be the first hunter.</p>";
+    var rows = entries.map(function (entry, i) {
+      return "<tr><td><span class='rank r" + (i + 1) + "'>" + (i + 1) + "</span></td>" +
+        "<td class='name'></td><td><b>" + entry.score + "</b></td><td>" +
+        entry.correct + "/" + entry.total + "</td></tr>";
+    }).join("");
+    return "<table><thead><tr><th></th><th>Player</th><th>Score</th><th>Correct</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function fillBoard(elementId, entries) {
+    var holder = document.getElementById(elementId);
+    holder.innerHTML = boardHtml(entries);
+    var names = holder.querySelectorAll(".name");
+    (entries || []).forEach(function (entry, i) { names[i].textContent = entry.name; });
+  }
+
+  async function loadSideBoard() {
+    try {
+      var response = await fetch("/api/leaderboard");
+      var data = await response.json();
+      fillBoard("sideBoard", (data.leaderboard || []).slice(0, 5));
+    } catch (error) {
+      document.getElementById("sideBoard").innerHTML =
+        "<p class='note' style='margin:0'>The leaderboard will appear once the server wakes.</p>";
+    }
+  }
+
+  function countUp(element, target) {
+    var startTime = null;
+    function frame(now) {
+      if (!startTime) startTime = now;
+      var ratio = Math.min(1, (now - startTime) / 900);
+      element.textContent = Math.round(target * ratio) + " points";
+      if (ratio < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function confetti() {
+    var canvas = document.getElementById("confetti");
+    var ctx = canvas.getContext("2d");
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    var colours = ["#2ee6a8", "#38bdf8", "#ffd166", "#ff8a8a"];
+    var pieces = [];
+    for (var i = 0; i < 140; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 10,
+        vy: 2.4 + Math.random() * 3.4,
+        vx: -1.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI,
+        vr: -0.12 + Math.random() * 0.24,
+        colour: colours[i % colours.length]
+      });
+    }
+    var frames = 0;
+    (function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.colour;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frames += 1;
+      if (frames < 190) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    })();
   }
 
   async function submit() {
     show("resultCard");
-    document.getElementById("finalScore").textContent = "Scoring...";
+    document.getElementById("finalScore").textContent = "Scoring";
     var response = await fetch("/api/submit", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: playerName, answers: answers })
     });
     var result = await response.json();
-    document.getElementById("finalScore").textContent = result.score + " points";
+    countUp(document.getElementById("finalScore"), result.score);
     document.getElementById("finalGrade").textContent = result.grade;
-    document.getElementById("correctLabel").textContent =
-      result.correct + " of " + result.total + " correct, best streak " + result.bestStreak;
+    document.getElementById("correctLabel").textContent = result.correct + " of " + result.total + " correct";
+    document.getElementById("tileCorrect").textContent = result.correct + "/" + result.total;
+    document.getElementById("tileStreak").textContent = result.bestStreak;
+    document.getElementById("tileAccuracy").textContent =
+      (result.total ? Math.round(result.correct / result.total * 100) : 0) + "%";
+    if (result.total && result.correct / result.total >= 0.7) confetti();
 
     var holder = document.getElementById("breakdown");
     holder.innerHTML = "";
     result.breakdown.forEach(function (item) {
-      var div = document.createElement("div");
-      div.className = "review";
-      var flags = item.flags.map(function (flag) { return "<li></li>"; }).join("");
-      div.innerHTML =
-        '<strong><span class="' + (item.correct ? "right" : "wrong") + '">' +
+      var details = document.createElement("details");
+      details.className = "review";
+      var flags = item.flags.map(function () { return "<li></li>"; }).join("");
+      details.innerHTML =
+        "<summary><span class='" + (item.correct ? "right" : "wrong") + "'>" +
         (item.correct ? "Correct" : "Missed") + "</span> · " +
-        (item.wasScam ? "It was a scam" : "It was safe") + " · " + item.points + " points</strong>" +
-        "<p></p><ul>" + flags + "</ul><p class='lesson'></p>";
-      div.querySelector("p").textContent = item.title;
-      var items = div.querySelectorAll("li");
+        (item.wasScam ? "It was a scam" : "It was safe") + " · " + item.points + " points<br><span class='rtitle'></span></summary>" +
+        "<ul>" + flags + "</ul><p class='lesson'></p>";
+      details.querySelector(".rtitle").textContent = item.title;
+      var items = details.querySelectorAll("li");
       item.flags.forEach(function (flag, i) { items[i].textContent = flag; });
-      div.querySelector(".lesson").textContent = item.lesson;
-      holder.appendChild(div);
+      details.querySelector(".lesson").textContent = item.lesson;
+      holder.appendChild(details);
     });
 
-    var board = document.getElementById("leaderboard");
-    if (!result.leaderboard.length) {
-      board.textContent = "No scores yet.";
-    } else {
-      var rows = result.leaderboard.map(function (entry, i) {
-        return "<tr><td>" + (i + 1) + "</td><td class='name'></td><td>" + entry.score +
-          "</td><td>" + entry.correct + "/" + entry.total + "</td></tr>";
-      }).join("");
-      board.innerHTML = "<table><thead><tr><th>Rank</th><th>Player</th><th>Score</th><th>Correct</th></tr></thead><tbody>" + rows + "</tbody></table>";
-      var names = board.querySelectorAll(".name");
-      result.leaderboard.forEach(function (entry, i) { names[i].textContent = entry.name; });
-    }
+    fillBoard("leaderboard", result.leaderboard);
+    fillBoard("sideBoard", (result.leaderboard || []).slice(0, 5));
   }
 
   document.getElementById("startButton").addEventListener("click", start);
-  document.getElementById("againButton").addEventListener("click", start);
+  document.getElementById("againButton").addEventListener("click", function () {
+    show("startCard");
+    start();
+  });
   document.getElementById("safeButton").addEventListener("click", function () { answer("safe"); });
   document.getElementById("scamButton").addEventListener("click", function () { answer("scam"); });
+  document.addEventListener("keydown", function (event) {
+    if (document.getElementById("gameCard").classList.contains("hidden")) return;
+    if (locked) {
+      if (event.key === "Enter" && document.getElementById("nextButton")) {
+        document.getElementById("nextButton").click();
+      }
+      return;
+    }
+    if (event.key === "1") answer("safe");
+    if (event.key === "2") answer("scam");
+  });
+  loadSideBoard();
 </script>
 </body>
 </html>

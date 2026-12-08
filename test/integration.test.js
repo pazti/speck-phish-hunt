@@ -107,7 +107,7 @@ async function main() {
     assert.strictEqual(health.ok, true);
     assert.strictEqual(health.database, "Rizzbase encrypted project");
     assert.strictEqual(health.cloudSync, true);
-    assert.ok(health.scenarios >= 16);
+    assert.ok(health.scenarios >= 24);
 
     const round = await (await fetch(base + "/api/scenarios")).json();
     assert.strictEqual(round.scenarios.length, 10);
@@ -117,6 +117,27 @@ async function main() {
     }
 
     const byId = new Map(SCENARIOS.map((s) => [s.id, s]));
+    const first = round.scenarios[0];
+    const feedbackBody = {
+      sessionId: round.sessionId,
+      id: first.id,
+      verdict: byId.get(first.id).isScam ? "scam" : "safe",
+      secondsLeft: 12
+    };
+    const feedback = await (await fetch(base + "/api/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(feedbackBody)
+    })).json();
+    assert.strictEqual(feedback.correct, true);
+    assert.ok(feedback.lesson.length > 10);
+    const replay = await fetch(base + "/api/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(feedbackBody)
+    });
+    assert.strictEqual(replay.status, 409, "feedback replay must be refused");
+
     const answers = round.scenarios.map((s) => ({
       id: s.id,
       verdict: byId.get(s.id).isScam ? "scam" : "safe",

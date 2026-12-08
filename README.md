@@ -7,7 +7,7 @@ explained, and scores land on a leaderboard.
 ## How Rizzbase is used
 
 1. One encrypted Rizzbase project file is the whole database.
-2. The scenarios lobby holds the sixteen game messages with their answers and lessons.
+2. The scenarios lobby holds the twenty four game messages with their answers and lessons.
 3. The scores lobby holds every finished game for the leaderboard.
 4. Correct answers stay on the server. The browser receives messages without answers,
    flags or lessons, and grading happens after submission.
@@ -64,7 +64,7 @@ pull from a mock mini cloud, which is the Render restart case.
 
 ## Files
 
-1. `game.js` holds the sixteen scenarios and the grading rules.
+1. `game.js` holds the twenty four scenarios and the grading rules.
 2. `db.js` owns the Rizzbase project, its two lobbies and the write queue.
 3. `cloud.js` is the mini cloud client for pull and push with the version guard.
 4. `server.js` serves the page and the four game routes.

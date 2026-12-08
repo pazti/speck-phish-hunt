@@ -166,8 +166,115 @@ const SCENARIOS = [
     isScam: false,
     flags: ["The sender uses the real gtbank.com address", "It sends you to sign in the normal way", "It reminds you that secrets are never requested"],
     lesson: "Even with a real sender address, the safe habit is to open the app yourself."
+  },
+  {
+    id: "fake-pos-reversal",
+    channel: "Phone call script",
+    sender: "Unknown number",
+    title: "Failed transfer reversal",
+    body: "Hello, I am calling from your bank. A failed transfer of 48,000 naira is waiting to be reversed into your account. Read me the code that just entered your phone so I can release it now.",
+    isScam: true,
+    flags: ["A caller claims to be bank staff but rang from an unknown number", "The code on your phone is the real prize", "A reversal story creates hope and rush at the same time"],
+    lesson: "No bank needs a code from your phone to return your own money. End the call and ring the number on your card."
+  },
+  {
+    id: "safe-pos-receipt",
+    channel: "Bank app notice",
+    sender: "Your bank app",
+    title: "Card payment approved",
+    body: "Hello Paul, your card payment of 6,500 naira at the pharmacy was approved. Your receipt is saved inside the app. Nothing else is needed from you.",
+    isScam: false,
+    flags: ["It matches a payment you just made", "It asks for nothing", "The receipt lives inside the official app"],
+    lesson: "Notices that match your own actions and ask for nothing are the calm shape of real alerts."
+  },
+  {
+    id: "fake-job-offer",
+    channel: "Email",
+    sender: "hr@speckcareers-jobs.com",
+    title: "You got the job",
+    body: "Dear candidate, you have been selected for a remote role paying 450,000 naira monthly. No interview is needed. Send a training fee of 20,000 naira today so your laptop can be shipped.",
+    isScam: true,
+    flags: ["A job with no interview and a large salary", "The sender address borrows a company style name", "A training fee is demanded before work begins"],
+    lesson: "Real employers interview you and pay you. They do not collect fees to release a laptop."
+  },
+  {
+    id: "safe-interview-invite",
+    channel: "Email",
+    sender: "careers@speckinterface.example",
+    title: "Interview invitation",
+    body: "Hello Paul, thank you for applying for the cybersecurity screening. Your interview is on Friday at 10am. Please bring a valid identity card and arrive fifteen minutes early. Reply to this email if you need a new time.",
+    isScam: false,
+    flags: ["It follows an application you actually made", "It gives a place, a time and ordinary instructions", "No fee, secret or link is demanded"],
+    lesson: "Real invitations continue a process you started and ask for ordinary things."
+  },
+  {
+    id: "fake-bvn-linking",
+    channel: "Text message",
+    sender: "NIBSS Alert",
+    title: "Link your BVN today",
+    body: "Your BVN has not been linked and your account will be restricted tonight. Complete the linking now at bvn-link-portal.xyz and enter your full BVN and date of birth.",
+    isScam: true,
+    flags: ["A restriction tonight is pressure", "The link is not an official bank or government address", "Full BVN plus date of birth is identity material"],
+    lesson: "BVN matters are handled inside your bank app or branch, never through a random link."
+  },
+  {
+    id: "fake-rent-agent",
+    channel: "WhatsApp",
+    sender: "Property Agent",
+    title: "Fine apartment, pay fast",
+    body: "The two bedroom flat in Jos is still available but three people are coming today. Send the full rent of 600,000 naira now to hold it, and I will send the address after payment.",
+    isScam: true,
+    flags: ["Full rent is demanded before you see the flat", "The address is withheld until payment", "Other buyers are invented to rush you"],
+    lesson: "Never pay rent for a home you have not inspected, with documents you have not verified."
+  },
+  {
+    id: "safe-nysc-notice",
+    channel: "Email",
+    sender: "info@nysc.gov.ng",
+    title: "Orientation camp reminder",
+    body: "Dear Paul, this is a reminder that orientation camp opens next week. Please print your call up letter from the portal you registered on and bring the original documents listed there.",
+    isScam: false,
+    flags: ["The sender uses the official government address", "It sends you back to the portal you already used", "No payment or secret is requested"],
+    lesson: "Official reminders point back to known portals instead of inventing new links."
+  },
+  {
+    id: "fake-family-emergency",
+    channel: "WhatsApp",
+    sender: "0806 222 9910",
+    title: "It is your brother",
+    body: "Bro, it is me. My phone fell inside water and this is my friend number. I am stranded and need 35,000 naira now. Please send it fast and do not call my old number, it is off.",
+    isScam: true,
+    flags: ["A stranger number claims to be family", "The story blocks calling the known number", "Money is demanded fast with emotion doing the pushing"],
+    lesson: "Family emergencies from new numbers must be verified through another known contact first."
   }
 ];
+
+const DIFFICULTY = {
+  "fake-gtbank-block": "Easy",
+  "safe-transfer-alert": "Easy",
+  "fake-grant-fee": "Easy",
+  "safe-otp-warning": "Medium",
+  "fake-opay-pin": "Medium",
+  "fake-jamb-result": "Easy",
+  "safe-school-notice": "Easy",
+  "fake-delivery-fee": "Medium",
+  "fake-boss-whatsapp": "Hard",
+  "safe-meeting-invite": "Easy",
+  "fake-loan-approval": "Easy",
+  "fake-crypto-double": "Easy",
+  "safe-mtn-balance": "Easy",
+  "fake-payroll-email": "Hard",
+  "fake-scholarship-fee": "Medium",
+  "safe-bank-statement": "Hard",
+  "fake-pos-reversal": "Hard",
+  "safe-pos-receipt": "Easy",
+  "fake-job-offer": "Medium",
+  "safe-interview-invite": "Medium",
+  "fake-bvn-linking": "Medium",
+  "fake-rent-agent": "Medium",
+  "safe-nysc-notice": "Medium",
+  "fake-family-emergency": "Hard"
+};
 
 function publicScenario(scenario) {
   return {
@@ -175,7 +282,8 @@ function publicScenario(scenario) {
     channel: scenario.channel,
     sender: scenario.sender,
     title: scenario.title,
-    body: scenario.body
+    body: scenario.body,
+    difficulty: DIFFICULTY[scenario.id] || "Medium"
   };
 }
 
