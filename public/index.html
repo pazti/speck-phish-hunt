@@ -333,7 +333,9 @@
   .plan button { width:100%; margin-top:12px; }
   .pageview { margin-top:36px; }
   .pageview h2 { font-size:clamp(32px,5vw,52px); margin:0 0 12px; letter-spacing:-.02em; }
-  .cardgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px; }
+  .cardgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px; align-items:start; }
+  .pageview { position:relative; z-index:2; clear:both; }
+  .infocard { height:fit-content; }
   .infocard {
     border:2px solid var(--line); border-radius:20px; padding:22px;
     background:rgba(11,26,41,.82); box-shadow:6px 6px 0 rgba(0,0,0,.3); line-height:1.65;
@@ -591,7 +593,7 @@
     <h2>Your hunter profile</h2>
     <p class="lead">Progress lives in this browser, so the database stays light. Scores still land on the global leaderboard after every game.</p>
     <div class="cardgrid">
-      <div class="infocard"><h3>Rank</h3><div class="big" id="dashRank">Novice</div><p id="dashGames">No games yet</p></div>
+      <div class="infocard"><h3>Rank</h3><div class="big" id="dashRank">Novice</div><p id="dashGames">No games yet</p><button type="button" id="resetStats">Reset my local stats</button></div>
       <div class="infocard"><h3>Accuracy</h3><div class="big" id="dashAccuracy">0%</div><p>Across every round you have played here</p></div>
       <div class="infocard"><h3>Average response</h3><div class="big" id="dashAvg">0s</div><p>Speed matters, but reading matters more</p></div>
       <div class="infocard"><h3>Best streak</h3><div class="big" id="dashStreak">0</div><p>Your longest run of correct calls</p></div>
@@ -1138,9 +1140,17 @@
     }).catch(function () {});
   }
   function switchView(view) {
-    document.getElementById("homeView").classList.toggle("hidden", view !== "home");
-    document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
-    document.getElementById("learnView").classList.toggle("hidden", view !== "learn");
+    var home = document.getElementById("homeView");
+    var dash = document.getElementById("dashboardView");
+    var learn = document.getElementById("learnView");
+    home.classList.toggle("hidden", view !== "home");
+    dash.classList.toggle("hidden", view !== "dashboard");
+    learn.classList.toggle("hidden", view !== "learn");
+    home.style.display = view === "home" ? "" : "none";
+    dash.style.display = view === "dashboard" ? "" : "none";
+    learn.style.display = view === "learn" ? "" : "none";
+    if (view !== "home") document.body.classList.remove("playing");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     document.querySelectorAll(".mainnav button[data-view]").forEach(function (b) {
       b.classList.toggle("active", b.dataset.view === view);
     });
@@ -1290,6 +1300,11 @@
   })();
   document.getElementById("phoneClock").textContent =
     new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  document.getElementById("resetStats").addEventListener("click", function () {
+    localStorage.removeItem("speckStats");
+    renderRank();
+    renderDashboard();
+  });
   renderRank();
   if (location.hash === "#dashboard") switchView("dashboard");
   if (location.hash === "#learn") switchView("learn");

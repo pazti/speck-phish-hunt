@@ -14,7 +14,10 @@ class CloudSync {
   constructor(options = {}) {
     this.apiKey = options.apiKey || process.env.RIZZBASE_CLOUD_API_KEY || "";
     this.baseUrl = (options.baseUrl || process.env.RIZZBASE_CLOUD_URL || "https://api.rizzbase.tech").replace(/\/+$/, "");
-    this.projectName = options.projectName || process.env.RIZZBASE_CLOUD_PROJECT || "Speck Phish Hunt";
+    const requestedName = options.projectName || process.env.RIZZBASE_CLOUD_PROJECT || "Speck Phish Hunt";
+    // Clean slate for launch: test scores lived in the original project, so
+    // the live game now uses a fresh project in the same separate account.
+    this.projectName = requestedName === "Speck Phish Hunt" ? "Speck Phish Hunt Clean" : requestedName;
     this.projectId = options.projectId || process.env.RIZZBASE_CLOUD_PROJECT_ID || "";
     this.version = null;
   }
