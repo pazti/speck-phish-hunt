@@ -5,10 +5,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { GameDb } = require("./db.js");
-const { publicScenario, pickScenarios, gradeAnswers } = require("./game.js");
+const { publicScenario, pickForMode, scoreAnswer, categoryFor, gradeAnswers } = require("./game.js");
 
 const PORT = Number(process.env.PORT || 3000);
-const ROUNDS = 10;
+const MAX_ROUNDS = 20;
 
 function sendJson(response, status, payload) {
   const body = JSON.stringify(payload);
@@ -73,7 +73,11 @@ async function createServer(options = {}) {
       if (request.method === "GET" && url.pathname === "/api/scenarios") {
         pruneSessions();
         const all = await db.scenarios();
-        const picked = pickScenarios(all, ROUNDS);
+        const mode = ["quick", "deep", "daily", "boss", "drill"].includes(url.searchParams.get("mode"))
+          ? url.searchParams.get("mode") : "quick";
+        const category = String(url.searchParams.get("category") || "").slice(0, 60);
+        const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+        const { picked, secondsPerRound } = pickForMode(all, mode, category, dateKey);
         const sessionId = crypto.randomUUID();
         sessions.set(sessionId, {
           createdAt: Date.now(),
@@ -82,8 +86,9 @@ async function createServer(options = {}) {
         });
         sendJson(response, 200, {
           sessionId,
+          mode,
           rounds: picked.length,
-          secondsPerRound: 20,
+          secondsPerRound,
           scenarios: picked.map(publicScenario)
         });
         return;
@@ -103,12 +108,16 @@ async function createServer(options = {}) {
         session.answered.add(body.id);
         const all = await db.scenarios();
         const scenario = all.find((s) => s.id === body.id);
-        const correct = (body.verdict === "scam") === scenario.isScam;
-        const secondsLeft = Math.max(0, Math.min(20, Number(body.secondsLeft) || 0));
+        const scored = scoreAnswer(scenario, body, Number(body.streakBefore) || 0);
         sendJson(response, 200, {
-          correct,
+          correct: scored.correct,
+          outcome: scored.outcome,
           wasScam: scenario.isScam,
-          points: correct ? 100 + Math.round(secondsLeft * 2) : 0,
+          category: categoryFor(scenario),
+          points: scored.points,
+          actionBonus: scored.actionBonus,
+          markedBonus: scored.markedBonus,
+          markedFound: scored.markedFound,
           flags: scenario.flags,
           lesson: scenario.lesson
         });
@@ -123,7 +132,7 @@ async function createServer(options = {}) {
       if (request.method === "POST" && url.pathname === "/api/submit") {
         const body = await readJson(request);
         const name = String(body.name || "Player").trim().slice(0, 32) || "Player";
-        const answers = Array.isArray(body.answers) ? body.answers.slice(0, ROUNDS) : [];
+        const answers = Array.isArray(body.answers) ? body.answers.slice(0, MAX_ROUNDS) : [];
         if (!answers.length) {
           sendJson(response, 400, { error: "Send at least one answer." });
           return;
@@ -137,6 +146,7 @@ async function createServer(options = {}) {
           total: result.total,
           bestStreak: result.bestStreak,
           grade: result.grade,
+          mode: ["quick", "deep", "daily", "boss", "drill"].includes(body.mode) ? body.mode : "quick",
           playedAt: new Date().toISOString()
         };
         await db.saveScore(entry);

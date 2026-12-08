@@ -684,7 +684,8 @@ function publicScenario(scenario) {
     sender: scenario.sender,
     title: scenario.title,
     body: scenario.body,
-    difficulty: scenario.difficulty || DIFFICULTY[scenario.id] || "Medium"
+    difficulty: scenario.difficulty || DIFFICULTY[scenario.id] || "Medium",
+    category: categoryFor(scenario)
   };
 }
 
@@ -725,6 +726,92 @@ function pickScenarios(scenarios, count, random) {
   return picked;
 }
 
+
+const DANGER_WORDS = ["otp", "pin", "bvn", "nin", "fee", "urgent", "immediately", "today",
+  "tonight", "now", "password", "code", "transfer", "pay", "claim", "winner", "congratulations"];
+
+function categoryFor(scenario) {
+  const key = (scenario.family || scenario.id || "").toLowerCase();
+  if (/bank|fintech|pos|payroll|refund|loan/.test(key)) return "Banking and money";
+  if (/grant|job|scholarship|interview|giveaway/.test(key)) return "Jobs and grants";
+  if (/family|boss|whatsapp-code/.test(key)) return "Family and emergency";
+  if (/exam|school|jamb|nysc|sim|bvn/.test(key)) return "Government and school";
+  if (/crypto|investment|savings/.test(key)) return "Crypto and investment";
+  if (/delivery/.test(key)) return "Delivery";
+  if (/rent/.test(key)) return "Rent and property";
+  return "Everyday notices";
+}
+
+function markedBonus(scenario, markedWords) {
+  if (!Array.isArray(markedWords) || !markedWords.length) return { bonus: 0, found: 0 };
+  const body = scenario.body.toLowerCase();
+  const present = DANGER_WORDS.filter((word) => new RegExp("\\b" + word + "\\b").test(body));
+  const marked = new Set(markedWords.map((w) => String(w).toLowerCase().replace(/[^a-z]/g, "")));
+  const found = present.filter((word) => marked.has(word)).length;
+  return { bonus: Math.min(30, found * 10), found };
+}
+
+function scoreAnswer(scenario, answer, streakBefore) {
+  const secondsLeft = Math.max(0, Math.min(20, Number(answer.secondsLeft) || 0));
+  const base = 100 + Math.round(secondsLeft * 2);
+  let outcome = "wrong";
+  let points = 0;
+  if (answer.verdict === "suspicious") {
+    outcome = "partial";
+    points = scenario.isScam ? Math.round(base * 0.6) : 30;
+  } else if ((answer.verdict === "scam") === scenario.isScam) {
+    outcome = "correct";
+    points = base + (streakBefore + 1 >= 3 ? 25 : 0);
+  }
+  let actionBonus = 0;
+  if ((scenario.isScam && answer.action === "report") ||
+      (!scenario.isScam && answer.action === "reply")) {
+    actionBonus = 15;
+  }
+  const marked = markedBonus(scenario, answer.markedWords);
+  points += actionBonus + marked.bonus;
+  return { outcome, correct: outcome === "correct", points, actionBonus, markedBonus: marked.bonus, markedFound: marked.found };
+}
+
+function seededRandom(seedText) {
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let state = hash >>> 0;
+  return function () {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let z = state;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickForMode(scenarios, mode, category, dateKey) {
+  let pool = scenarios;
+  if (category) {
+    const filtered = pool.filter((s) => categoryFor(s) === category);
+    if (filtered.length >= 5) pool = filtered;
+  }
+  if (mode === "deep") {
+    const harder = pool.filter((s) => (s.difficulty || DIFFICULTY[s.id] || "Medium") !== "Easy");
+    return { picked: pickScenarios(harder.length >= 20 ? harder : pool, 20), secondsPerRound: 20 };
+  }
+  if (mode === "boss") {
+    const hard = pool.filter((s) => (s.difficulty || DIFFICULTY[s.id]) === "Hard");
+    return { picked: pickScenarios(hard.length >= 5 ? hard : pool, 5), secondsPerRound: 30 };
+  }
+  if (mode === "daily") {
+    return { picked: pickScenarios(pool, 10, seededRandom("daily-" + (dateKey || ""))), secondsPerRound: 20 };
+  }
+  if (mode === "drill") {
+    return { picked: pickScenarios(pool, 5), secondsPerRound: 20 };
+  }
+  return { picked: pickScenarios(pool, 10), secondsPerRound: 20 };
+}
+
 function gradeAnswers(scenarios, answers) {
   const byId = new Map(scenarios.map((s) => [s.id, s]));
   let score = 0;
@@ -736,25 +823,26 @@ function gradeAnswers(scenarios, answers) {
   for (const answer of answers || []) {
     const scenario = byId.get(answer.id);
     if (!scenario) continue;
-    const saidScam = answer.verdict === "scam";
-    const right = saidScam === scenario.isScam;
-    const secondsLeft = Math.max(0, Math.min(20, Number(answer.secondsLeft) || 0));
-    let points = 0;
-    if (right) {
+    const scored = scoreAnswer(scenario, answer, streak);
+    if (scored.correct) {
       correct += 1;
       streak += 1;
       bestStreak = Math.max(bestStreak, streak);
-      points = 100 + Math.round(secondsLeft * 2) + (streak >= 3 ? 25 : 0);
-      score += points;
+    } else if (scored.outcome === "partial" && scenario.isScam) {
+      streak += 1;
+      bestStreak = Math.max(bestStreak, streak);
     } else {
       streak = 0;
     }
+    score += scored.points;
     breakdown.push({
       id: scenario.id,
       title: scenario.title,
-      correct: right,
+      category: categoryFor(scenario),
+      correct: scored.correct,
+      outcome: scored.outcome,
       wasScam: scenario.isScam,
-      points,
+      points: scored.points,
       flags: scenario.flags,
       lesson: scenario.lesson
     });
@@ -770,4 +858,4 @@ function gradeAnswers(scenarios, answers) {
   return { score, correct, total, bestStreak, grade, breakdown };
 }
 
-module.exports = { SCENARIOS, publicScenario, pickScenarios, gradeAnswers };
+module.exports = { SCENARIOS, DANGER_WORDS, categoryFor, scoreAnswer, pickForMode, publicScenario, pickScenarios, gradeAnswers };

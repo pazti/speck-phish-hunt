@@ -284,6 +284,48 @@
   .rankchip { border-width:2px; box-shadow:4px 4px 0 rgba(0,0,0,.3); }
   th { letter-spacing:.1em; }
   td { font-size:16px; }
+
+  .mainnav { display:flex; gap:10px; flex-wrap:wrap; }
+  .mainnav button { border-width:2px; padding:10px 18px; box-shadow:4px 4px 0 rgba(0,0,0,.3); }
+  .mainnav button.active { background:var(--accent); color:#03231a; border-color:#03231a; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
+  .mode {
+    text-align:left; border:2px solid var(--line); border-radius:16px; padding:14px;
+    background:rgba(7,19,31,.65); box-shadow:4px 4px 0 rgba(0,0,0,.28);
+  }
+  .mode b { display:block; font-size:17px; margin-bottom:4px; }
+  .mode span { color:var(--muted); font-size:13px; line-height:1.45; display:block; }
+  .mode.selected { border-color:var(--accent); background:rgba(46,230,168,.1); }
+  .verdicts button.suspicious { background:linear-gradient(160deg,#5a4310,#3d2d08); border-color:#a97b16; }
+  .actionrow { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .actionrow button { flex:1; padding:11px 8px; font-size:14px; border-width:2px; }
+  .actionrow button.selected { background:var(--accent2); color:#04263a; border-color:#04263a; }
+  .markrow { display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:10px; }
+  .markrow button { padding:9px 14px; font-size:14px; border-width:2px; }
+  .markrow button.selected { background:var(--gold); color:#3a2a00; border-color:#3a2a00; }
+  .word { cursor:pointer; border-radius:5px; padding:0 2px; }
+  .word:hover { background:rgba(255,209,102,.25); }
+  .word.marked { background:rgba(255,209,102,.55); color:#241a00; font-weight:850; }
+  .tiles { grid-template-columns:repeat(2,1fr); }
+  .reportbar { margin:12px 0; }
+  .reportbar .barhead { display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; }
+  .reportbar .track { height:12px; border:2px solid var(--line); border-radius:999px; overflow:hidden; background:#07131f; }
+  .reportbar .fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .plan {
+    border:2px solid rgba(255,209,102,.5); background:rgba(255,209,102,.08);
+    border-radius:16px; padding:16px; margin-top:16px; line-height:1.6;
+  }
+  .plan button { width:100%; margin-top:12px; }
+  .pageview { margin-top:36px; }
+  .pageview h2 { font-size:clamp(32px,5vw,52px); margin:0 0 12px; letter-spacing:-.02em; }
+  .cardgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px; }
+  .infocard {
+    border:2px solid var(--line); border-radius:20px; padding:22px;
+    background:rgba(11,26,41,.82); box-shadow:6px 6px 0 rgba(0,0,0,.3); line-height:1.65;
+  }
+  .infocard h3 { margin:0 0 8px; font-size:20px; }
+  .infocard p, .infocard li { color:var(--muted); }
+  .infocard .big { font-size:38px; font-weight:900; color:var(--text); }
   @media (prefers-reduced-motion: reduce) {
     .message, .feedback { animation:none; }
     button { transition:none; }
@@ -303,10 +345,15 @@
       <div><strong>Speck Phish Hunt</strong></div>
     </div>
     </div>
-    <button class="soundbtn" id="soundButton" type="button">Sound on</button>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-view="home" class="active">Home</button>
+      <button type="button" data-view="dashboard">Dashboard</button>
+      <button type="button" data-view="learn">Learn</button>
+      <button class="soundbtn" id="soundButton" type="button">Sound on</button>
+    </nav>
   </div>
 
-  <div class="layout">
+  <div class="layout" id="homeView">
     <section class="hero">
       <span class="kicker">Cybersecurity training game</span>
       <h1>Spot the scam <span class="grad">before it spots you.</span></h1>
@@ -374,6 +421,12 @@
           </svg>
           <label for="playerName">Your name for the leaderboard</label>
           <input id="playerName" maxlength="32" placeholder="Example: Paul" autocomplete="name">
+          <div class="modes" id="modePicker" role="radiogroup" aria-label="Game mode">
+            <button type="button" class="mode selected" data-mode="quick"><b>Quick Hunt</b><span>10 rounds, balanced mix</span></button>
+            <button type="button" class="mode" data-mode="deep"><b>Deep Dive</b><span>20 rounds, harder scenarios</span></button>
+            <button type="button" class="mode" data-mode="daily"><b>Daily Challenge</b><span>Same 10 for everyone today</span></button>
+            <button type="button" class="mode" data-mode="boss"><b>Boss Rounds</b><span>5 hard rounds, 30 seconds each</span></button>
+          </div>
           <div class="row">
             <button class="primary" id="startButton">Start the hunt</button>
           </div>
@@ -421,12 +474,22 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#2ee6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Safe
             </button>
+            <button class="suspicious" id="suspiciousButton">Suspicious</button>
             <button class="scam" id="scamButton">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3z" stroke="#ff8a8a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="#ff8a8a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="#ff8a8a"/></svg>
               Scam
             </button>
           </div>
-          <p class="keys">Keyboard: press 1 for safe, 2 for scam</p>
+          <div class="actionrow" id="actionRow" aria-label="What would you do next">
+            <button type="button" data-action="report">Report</button>
+            <button type="button" data-action="ignore">Ignore</button>
+            <button type="button" data-action="reply">Reply carefully</button>
+          </div>
+          <div class="markrow">
+            <span class="note" style="margin:0">Bonus: mark the danger words first</span>
+            <button type="button" id="markToggle">Mark red flags</button>
+          </div>
+          <p class="keys">Keyboard: press 1 for safe, 2 for suspicious, 3 for scam</p>
           <p class="swipehint">Or swipe the message left for scam, right for safe</p>
           <div id="feedback"></div>
         </div>
@@ -439,7 +502,12 @@
             <div class="tile"><b id="tileCorrect">0</b><span>Correct</span></div>
             <div class="tile"><b id="tileStreak">0</b><span>Best streak</span></div>
             <div class="tile"><b id="tileAccuracy">0%</b><span>Accuracy</span></div>
+            <div class="tile"><b id="tileAvg">0s</b><span>Avg response</span></div>
           </div>
+          <h3 style="margin:24px 0 4px">Your report</h3>
+          <div id="categoryReport"></div>
+          <div id="speedReport" class="note"></div>
+          <div id="trainingPlan"></div>
           <h3 style="margin:24px 0 4px">Leaderboard</h3>
           <div id="leaderboard"></div>
           <h3 style="margin:24px 0 4px">Round review</h3>
@@ -454,6 +522,37 @@
       </div>
     </section>
   </div>
+  <section class="pageview hidden" id="dashboardView">
+    <span class="kicker">Dashboard</span>
+    <h2>Your hunter profile</h2>
+    <p class="lead">Progress lives in this browser, so the database stays light. Scores still land on the global leaderboard after every game.</p>
+    <div class="cardgrid">
+      <div class="infocard"><h3>Rank</h3><div class="big" id="dashRank">Novice</div><p id="dashGames">No games yet</p></div>
+      <div class="infocard"><h3>Accuracy</h3><div class="big" id="dashAccuracy">0%</div><p>Across every round you have played here</p></div>
+      <div class="infocard"><h3>Average response</h3><div class="big" id="dashAvg">0s</div><p>Speed matters, but reading matters more</p></div>
+      <div class="infocard"><h3>Best streak</h3><div class="big" id="dashStreak">0</div><p>Your longest run of correct calls</p></div>
+    </div>
+    <div class="cardgrid">
+      <div class="infocard"><h3>Accuracy by category</h3><div id="dashCategories"><p>Play a game and your category report will appear here.</p></div></div>
+      <div class="infocard"><h3>Training plan</h3><div id="dashPlan"><p>Your weakest category will become a focused drill here.</p></div></div>
+      <div class="infocard"><h3>Global leaderboard</h3><div id="dashBoard"><p>Loading.</p></div></div>
+    </div>
+  </section>
+
+  <section class="pageview hidden" id="learnView">
+    <span class="kicker">Learn</span>
+    <h2>How scams actually work</h2>
+    <p class="lead">Short lessons from the same patterns the game trains. Read one, then hunt again.</p>
+    <div class="cardgrid">
+      <div class="infocard"><h3>The three levers</h3><p>Almost every scam pulls fear, greed or urgency. A blocked account, free money, or a deadline in minutes. When a message makes your heart move fast, slow your hands down.</p></div>
+      <div class="infocard"><h3>What the scammer wants</h3><p>Codes, PINs, BVN, NIN, card details, or a direct transfer. Notice the pattern: the message always wants a secret or money, never just your attention.</p></div>
+      <div class="infocard"><h3>Read the address</h3><p>Look alike links swap one letter or add a word. gtbank.com is real. gtbank-secure.xyz is a costume. Read link names letter by letter before you trust them.</p></div>
+      <div class="infocard"><h3>The verification habit</h3><p>Never use the number or link inside a suspicious message. Open the official app yourself, or call the number on your card. New numbers claiming to be family or your boss get verified through old numbers.</p></div>
+      <div class="infocard"><h3>Fees before prizes</h3><p>Grants, loans, jobs, scholarships and giveaways that demand a fee first are collecting the fee. That fee is the whole business model.</p></div>
+      <div class="infocard"><h3>Red flag checklist</h3><ul><li>Unexpected money or danger</li><li>Pressure to act now</li><li>A link that borrows a brand name</li><li>A request for codes or secrets</li><li>A fee before a prize</li><li>A new number blocking verification</li></ul></div>
+    </div>
+  </section>
+
 </div>
 
 <script>
@@ -473,6 +572,12 @@
   var lastTickSecond = -1;
   var responseTimes = [];
   var lastResult = null;
+  var selectedMode = "quick";
+  var drillCategory = "";
+  var secondsPerRound = 20;
+  var selectedAction = "";
+  var marking = false;
+  var markedWords = [];
 
   function tone(freq, ms, type, gain) {
     if (!soundOn) return;
@@ -560,6 +665,11 @@
   function renderRound() {
     var scenario = scenarios[index];
     locked = false;
+    selectedAction = "";
+    marking = false;
+    markedWords = [];
+    document.querySelectorAll("#actionRow button").forEach(function (b) { b.classList.remove("selected"); });
+    document.getElementById("markToggle").classList.remove("selected");
     document.getElementById("feedback").innerHTML = "";
     document.getElementById("verdicts").classList.remove("hidden");
     document.getElementById("roundLabel").textContent = "Round " + (index + 1) + " of " + scenarios.length;
@@ -593,7 +703,7 @@
     void card.offsetWidth;
     card.style.animation = "";
     renderDots();
-    secondsLeft = 20;
+    secondsLeft = secondsPerRound;
     updateTimer();
     clearInterval(timer);
     timer = setInterval(function () {
@@ -605,7 +715,7 @@
 
   function updateTimer() {
     document.getElementById("timerLabel").textContent = Math.ceil(secondsLeft);
-    var ratio = secondsLeft / 20;
+    var ratio = secondsLeft / secondsPerRound;
     var fill = document.getElementById("timerFill");
     fill.style.width = (ratio * 100) + "%";
     var ring = document.getElementById("ringFill");
@@ -627,8 +737,9 @@
     clearInterval(timer);
     var scenario = scenarios[index];
     var spent = Math.round(secondsLeft);
-    responseTimes.push(20 - secondsLeft);
-    answers.push({ id: scenario.id, verdict: verdict, secondsLeft: spent });
+    responseTimes.push(secondsPerRound - secondsLeft);
+    answers.push({ id: scenario.id, verdict: verdict, secondsLeft: spent,
+      action: selectedAction, markedWords: markedWords.slice() });
     document.getElementById("verdicts").classList.add("hidden");
 
     var feedback = null;
@@ -636,7 +747,8 @@
       var response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sessionId: sessionId, id: scenario.id, verdict: verdict, secondsLeft: spent })
+        body: JSON.stringify({ sessionId: sessionId, id: scenario.id, verdict: verdict, secondsLeft: spent,
+          action: selectedAction, markedWords: markedWords, streakBefore: liveStreak })
       });
       if (response.ok) feedback = await response.json();
     } catch (error) {
@@ -645,12 +757,12 @@
 
     var correct = feedback ? feedback.correct : false;
     results.push(correct);
-    if (correct) {
+    if (correct || (feedback && feedback.outcome === "partial" && feedback.wasScam)) {
       liveStreak += 1;
-      liveScore += feedback.points + (liveStreak >= 3 ? 25 : 0);
     } else {
       liveStreak = 0;
     }
+    if (feedback) liveScore += feedback.points;
     document.getElementById("liveScore").textContent = liveScore;
     document.getElementById("liveStreak").textContent = liveStreak;
     renderDots();
@@ -670,11 +782,14 @@
         "<h4>What a real one looks like</h4><p class='lesson'></p>" +
         "<button class='primary' id='nextButton'></button></div>";
       backdrop.querySelector("h3").textContent =
-        (verdict === "timeout" ? "Time up. " : correct ? "Correct. " : "Missed it. ") +
+        (verdict === "timeout" ? "Time up. " : correct ? "Correct. " :
+          feedback.outcome === "partial" ? "Good suspicion. " : "Missed it. ") +
         (feedback.wasScam ? "That was a scam." : "That was safe.");
-      backdrop.querySelector(".points").textContent = correct
-        ? "+" + (feedback.points + (liveStreak >= 3 ? 25 : 0)) + " points" + (liveStreak >= 3 ? " with streak bonus" : "")
-        : "No points this round";
+      backdrop.querySelector(".points").textContent =
+        "+" + feedback.points + " points" +
+        (feedback.outcome === "partial" ? " for healthy suspicion" : "") +
+        (feedback.actionBonus ? " · action bonus included" : "") +
+        (feedback.markedFound ? " · " + feedback.markedFound + " danger words marked" : "");
       backdrop.querySelector(".quoted").innerHTML = richBody(scenario.body, true);
       var items = backdrop.querySelectorAll("li");
       feedback.flags.forEach(function (flag, i) { items[i].textContent = flag; });
@@ -695,7 +810,7 @@
     else submit();
   }
 
-  async function start() {
+  async function start(modeOverride, categoryOverride) {
     playerName = document.getElementById("playerName").value.trim() || "Player";
     var note = document.getElementById("startNote");
     var button = document.getElementById("startButton");
@@ -703,11 +818,16 @@
     button.textContent = "Loading your messages";
     note.textContent = "The hosted server may need a moment to wake.";
     try {
-      var response = await fetch("/api/scenarios");
+      var mode = modeOverride || selectedMode;
+      drillCategory = categoryOverride || "";
+      var response = await fetch("/api/scenarios?mode=" + encodeURIComponent(mode) +
+        (drillCategory ? "&category=" + encodeURIComponent(drillCategory) : ""));
       if (!response.ok) throw new Error("load failed");
       var data = await response.json();
       scenarios = data.scenarios;
       sessionId = data.sessionId;
+      selectedMode = data.mode || mode;
+      secondsPerRound = data.secondsPerRound || 20;
       answers = [];
       results = [];
       responseTimes = [];
@@ -811,7 +931,7 @@
     var response = await fetch("/api/submit", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: playerName, answers: answers })
+      body: JSON.stringify({ name: playerName, answers: answers, mode: selectedMode })
     });
     var result = await response.json();
     lastResult = result;
@@ -820,6 +940,15 @@
     s.correct = (s.correct || 0) + result.correct;
     s.total = (s.total || 0) + result.total;
     s.bestStreak = Math.max(s.bestStreak || 0, result.bestStreak);
+    s.responseTotal = (s.responseTotal || 0) + responseTimes.reduce(function (a, b) { return a + b; }, 0);
+    s.responseCount = (s.responseCount || 0) + responseTimes.length;
+    s.categories = s.categories || {};
+    result.breakdown.forEach(function (item) {
+      var c = s.categories[item.category] || { correct: 0, total: 0 };
+      c.total += 1;
+      if (item.correct) c.correct += 1;
+      s.categories[item.category] = c;
+    });
     localStorage.setItem("speckStats", JSON.stringify(s));
     renderRank();
     countUp(document.getElementById("finalScore"), result.score);
@@ -829,6 +958,10 @@
     document.getElementById("tileStreak").textContent = result.bestStreak;
     document.getElementById("tileAccuracy").textContent =
       (result.total ? Math.round(result.correct / result.total * 100) : 0) + "%";
+    var avg = responseTimes.length
+      ? responseTimes.reduce(function (a, b) { return a + b; }, 0) / responseTimes.length : 0;
+    document.getElementById("tileAvg").textContent = avg.toFixed(1) + "s";
+    renderReport(result);
     if (result.total && result.correct / result.total >= 0.7) confetti();
 
     var holder = document.getElementById("breakdown");
@@ -853,12 +986,159 @@
     fillBoard("sideBoard", (result.leaderboard || []).slice(0, 5));
   }
 
-  document.getElementById("startButton").addEventListener("click", start);
+  function categoryRows(categories) {
+    return Object.keys(categories).sort().map(function (name) {
+      var c = categories[name];
+      var pct = c.total ? Math.round(c.correct / c.total * 100) : 0;
+      return "<div class='reportbar'><div class='barhead'><span></span><b>" +
+        c.correct + "/" + c.total + " · " + pct + "%</b></div>" +
+        "<div class='track'><div class='fill' style='width:" + pct + "%'></div></div></div>";
+    }).join("");
+  }
+  function fillCategoryNames(holder, categories) {
+    var names = holder.querySelectorAll(".barhead span");
+    Object.keys(categories).sort().forEach(function (name, i) { names[i].textContent = name; });
+  }
+  function weakestCategory(categories) {
+    var weakest = null;
+    Object.keys(categories).forEach(function (name) {
+      var c = categories[name];
+      if (!c.total) return;
+      var ratio = c.correct / c.total;
+      if (!weakest || ratio < weakest.ratio) weakest = { name: name, ratio: ratio };
+    });
+    return weakest;
+  }
+  function renderReport(result) {
+    var categories = {};
+    result.breakdown.forEach(function (item) {
+      var c = categories[item.category] || { correct: 0, total: 0 };
+      c.total += 1;
+      if (item.correct) c.correct += 1;
+      categories[item.category] = c;
+    });
+    var holder = document.getElementById("categoryReport");
+    holder.innerHTML = categoryRows(categories);
+    fillCategoryNames(holder, categories);
+    var fastest = Math.min.apply(null, responseTimes);
+    var slowest = Math.max.apply(null, responseTimes);
+    var missed = result.breakdown.filter(function (i) { return !i.correct; })
+      .map(function (i) { return i.category; });
+    document.getElementById("speedReport").textContent =
+      "Fastest decision " + fastest.toFixed(1) + "s · slowest " + slowest.toFixed(1) + "s" +
+      (missed.length ? " · missed patterns: " + Array.from(new Set(missed)).join(", ") : " · no missed patterns");
+    var weak = weakestCategory(categories);
+    var plan = document.getElementById("trainingPlan");
+    if (weak && weak.ratio < 1) {
+      plan.innerHTML = "<div class='plan'><b>Training plan</b><p></p>" +
+        "<button class='primary' type='button' id='drillButton'></button></div>";
+      plan.querySelector("p").textContent =
+        "Your weakest area this run was " + weak.name + ". A focused five round drill will sharpen it.";
+      var drill = plan.querySelector("#drillButton");
+      drill.textContent = "Start " + weak.name + " drill";
+      drill.addEventListener("click", function () { show("startCard"); start("drill", weak.name); });
+    } else {
+      plan.innerHTML = "<div class='plan'><b>Training plan</b><p>Clean run. Try Deep Dive or Boss Rounds next.</p></div>";
+    }
+  }
+  function renderDashboard() {
+    var s = stats();
+    document.getElementById("dashRank").textContent = rankFor(s);
+    document.getElementById("dashGames").textContent = (s.games || 0) + " games played here";
+    document.getElementById("dashAccuracy").textContent =
+      (s.total ? Math.round(s.correct / s.total * 100) : 0) + "%";
+    document.getElementById("dashAvg").textContent =
+      (s.responseCount ? (s.responseTotal / s.responseCount).toFixed(1) : "0") + "s";
+    document.getElementById("dashStreak").textContent = s.bestStreak || 0;
+    var categories = s.categories || {};
+    var holder = document.getElementById("dashCategories");
+    if (Object.keys(categories).length) {
+      holder.innerHTML = categoryRows(categories);
+      fillCategoryNames(holder, categories);
+    }
+    var weak = weakestCategory(categories);
+    var plan = document.getElementById("dashPlan");
+    if (weak) {
+      plan.innerHTML = "<p></p><button class='primary' type='button' id='dashDrill'></button>";
+      plan.querySelector("p").textContent =
+        "Weakest area: " + weak.name + " at " + Math.round(weak.ratio * 100) + "% accuracy.";
+      var drill = plan.querySelector("#dashDrill");
+      drill.textContent = "Start focused drill";
+      drill.addEventListener("click", function () {
+        switchView("home");
+        start("drill", weak.name);
+      });
+    }
+    fetch("/api/leaderboard").then(function (r) { return r.json(); }).then(function (data) {
+      fillBoard("dashBoard", data.leaderboard || []);
+    }).catch(function () {});
+  }
+  function switchView(view) {
+    document.getElementById("homeView").classList.toggle("hidden", view !== "home");
+    document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
+    document.getElementById("learnView").classList.toggle("hidden", view !== "learn");
+    document.querySelectorAll(".mainnav button[data-view]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.view === view);
+    });
+    if (view === "dashboard") renderDashboard();
+    location.hash = view === "home" ? "" : view;
+  }
+  document.querySelectorAll(".mainnav button[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () { playClick(); switchView(b.dataset.view); });
+  });
+  document.querySelectorAll("#modePicker .mode").forEach(function (b) {
+    b.addEventListener("click", function () {
+      selectedMode = b.dataset.mode;
+      document.querySelectorAll("#modePicker .mode").forEach(function (x) {
+        x.classList.toggle("selected", x === b);
+      });
+      playClick();
+    });
+  });
+  document.querySelectorAll("#actionRow button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      selectedAction = selectedAction === b.dataset.action ? "" : b.dataset.action;
+      document.querySelectorAll("#actionRow button").forEach(function (x) {
+        x.classList.toggle("selected", x.dataset.action === selectedAction);
+      });
+      playClick();
+    });
+  });
+  document.getElementById("markToggle").addEventListener("click", function () {
+    marking = !marking;
+    this.classList.toggle("selected", marking);
+    var bodyEl = document.getElementById("body");
+    if (marking) {
+      var scenario = scenarios[index];
+      bodyEl.innerHTML = scenario.body.split(/\s+/).map(function (word) {
+        return "<span class='word'>" + escapeHtml(word) + "</span>";
+      }).join(" ");
+      bodyEl.querySelectorAll(".word").forEach(function (span) {
+        span.addEventListener("click", function () {
+          span.classList.toggle("marked");
+          markedWords = Array.from(bodyEl.querySelectorAll(".word.marked"))
+            .map(function (s) { return s.textContent; });
+        });
+      });
+    } else {
+      renderRoundKeepTimer();
+    }
+  });
+  function renderRoundKeepTimer() {
+    var scenario = scenarios[index];
+    var kind = channelKind(scenario.channel);
+    var stamp = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    document.getElementById("body").innerHTML = richBody(scenario.body, false) +
+      "<div class='msgmeta'>" + stamp +
+      (kind === "whatsapp" ? " <span class='ticks'>✓✓</span>" : "") + "</div>";
+  }
+  document.getElementById("startButton").addEventListener("click", function () { start(); });
   document.getElementById("againButton").addEventListener("click", function () {
     show("startCard");
     start();
   });
   document.getElementById("safeButton").addEventListener("click", function () { answer("safe"); });
+  document.getElementById("suspiciousButton").addEventListener("click", function () { answer("suspicious"); });
   document.getElementById("scamButton").addEventListener("click", function () { answer("scam"); });
   document.addEventListener("keydown", function (event) {
     if (document.getElementById("gameCard").classList.contains("hidden")) return;
@@ -869,7 +1149,8 @@
       return;
     }
     if (event.key === "1") answer("safe");
-    if (event.key === "2") answer("scam");
+    if (event.key === "2") answer("suspicious");
+    if (event.key === "3") answer("scam");
   });
   document.getElementById("soundButton").textContent = soundOn ? "Sound on" : "Sound off";
   document.getElementById("soundButton").addEventListener("click", function () {
@@ -916,6 +1197,8 @@
   document.getElementById("phoneClock").textContent =
     new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   renderRank();
+  if (location.hash === "#dashboard") switchView("dashboard");
+  if (location.hash === "#learn") switchView("learn");
   loadSideBoard();
 </script>
 </body>

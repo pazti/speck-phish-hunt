@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert");
-const { SCENARIOS, publicScenario, pickScenarios, gradeAnswers } = require("../game.js");
+const { SCENARIOS, publicScenario, pickScenarios, pickForMode, scoreAnswer, gradeAnswers } = require("../game.js");
 
 assert.ok(SCENARIOS.length >= 200);
 assert.ok(SCENARIOS.some((s) => s.isScam));
@@ -49,3 +49,15 @@ assert.strictEqual(wrong.correct, 0);
 assert.strictEqual(wrong.score, 0);
 
 console.log("GAME RULES TESTS PASSED");
+
+assert.strictEqual(pickForMode(SCENARIOS, "deep").picked.length, 20);
+assert.strictEqual(pickForMode(SCENARIOS, "boss").picked.length, 5);
+assert.strictEqual(pickForMode(SCENARIOS, "boss").secondsPerRound, 30);
+const dailyA = pickForMode(SCENARIOS, "daily", null, "2026-12-09").picked.map((s) => s.id);
+const dailyB = pickForMode(SCENARIOS, "daily", null, "2026-12-09").picked.map((s) => s.id);
+assert.deepStrictEqual(dailyA, dailyB, "daily challenge must be the same set all day");
+const scam = SCENARIOS.find((s) => s.isScam);
+const partial = scoreAnswer(scam, { verdict: "suspicious", secondsLeft: 10, action: "report" }, 0);
+assert.strictEqual(partial.outcome, "partial");
+assert.ok(partial.points > 0 && partial.actionBonus === 15);
+console.log("MODE AND DECISION TESTS PASSED");
