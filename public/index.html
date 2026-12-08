@@ -685,6 +685,90 @@
     .mainnav button, .soundbtn { font-size:13px; }
   }
   button { touch-action:manipulation; }
+
+  /* shadcn style tokens and Magic UI style motion, rebuilt in plain CSS so
+     this vanilla game stays light with no framework weight. */
+  :root { --ring:rgba(17,111,223,.35); --radius:16px; }
+  ::selection { background:#bfdbfe; color:#072c59; }
+  button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:2px solid #116fdf; outline-offset:2px; box-shadow:0 0 0 4px var(--ring);
+  }
+  .mainnav {
+    background:var(--panel2); border:1px solid var(--line);
+    border-radius:999px; padding:4px; gap:4px;
+  }
+  html.light .mainnav { background:#f1f5f9; }
+  .mainnav button, .soundbtn { border-color:transparent; background:transparent; }
+  html.light .mainnav button, html.light .soundbtn { background:transparent; }
+  .mainnav button:hover { background:rgba(17,111,223,.08); transform:none; }
+  .mainnav button.active, html.light .mainnav button.active {
+    background:#116fdf; color:#ffffff; box-shadow:0 2px 8px rgba(17,111,223,.35);
+  }
+  .layout {
+    background:radial-gradient(420px 420px at 88% 18%, rgba(167,243,208,.35), transparent 65%);
+  }
+  html:not(.light) .layout {
+    background:radial-gradient(420px 420px at 88% 18%, rgba(17,111,223,.22), transparent 65%);
+  }
+  h1 .grad {
+    background:linear-gradient(92deg,#116fdf,#38bdf8,#10b981);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-text-fill-color:transparent;
+  }
+  .kicker::before {
+    content:""; width:8px; height:8px; border-radius:50%;
+    background:#ffb000; box-shadow:0 0 0 0 rgba(255,176,0,.5);
+    animation:kickerpulse 2s ease-out infinite;
+  }
+  @keyframes kickerpulse {
+    0% { box-shadow:0 0 0 0 rgba(255,176,0,.45); }
+    70% { box-shadow:0 0 0 8px rgba(255,176,0,0); }
+    100% { box-shadow:0 0 0 0 rgba(255,176,0,0); }
+  }
+  .chip, .step, .infocard, .mode, .tile {
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .chip:hover, .step:hover, .infocard:hover, .mode:hover, .tile:hover {
+    transform:translateY(-2px);
+    box-shadow:0 16px 32px rgba(15,23,42,.1);
+    border-color:rgba(17,111,223,.45);
+  }
+  .chip b, .tile b, .infocard .big, .score { font-variant-numeric:tabular-nums; }
+  button.primary { position:relative; overflow:hidden; isolation:isolate; }
+  button.primary::after {
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    transform:translateX(-120%); animation:buttonshine 3.2s ease-in-out infinite;
+  }
+  @keyframes buttonshine {
+    0%,55% { transform:translateX(-120%); }
+    85%,100% { transform:translateX(120%); }
+  }
+  .mode { position:relative; }
+  .mode.selected::after {
+    content:"✓"; position:absolute; top:10px; right:12px;
+    width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+    background:#116fdf; color:#ffffff; font-size:13px; font-weight:900;
+  }
+  .verdicts button:active, .actionrow button:active { transform:scale(.98); }
+  .message { animation:cardin .32s cubic-bezier(.2,.9,.25,1.08); }
+  @keyframes cardin {
+    from { opacity:0; transform:translateY(14px) scale(.985); }
+    to { opacity:1; transform:none; }
+  }
+  .phone { transition:box-shadow .25s ease; }
+  .phone:hover { box-shadow:0 30px 70px rgba(15,23,42,.16); }
+  input:focus { outline:none; border-color:#116fdf; box-shadow:0 0 0 4px var(--ring); }
+  details.review summary { list-style:none; }
+  details.review summary::-webkit-details-marker { display:none; }
+  @media (max-width: 640px) {
+    .mainnav { border-radius:22px; padding:5px; }
+    .layout { background:radial-gradient(300px 300px at 90% 8%, rgba(167,243,208,.3), transparent 65%); }
+    .chip:hover, .step:hover, .infocard:hover, .mode:hover, .tile:hover { transform:none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kicker::before, button.primary::after, .message { animation:none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .message, .feedback { animation:none; }
     button { transition:none; }
