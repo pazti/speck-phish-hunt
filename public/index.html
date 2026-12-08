@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speck Phish Hunt. Spot the scam before it spots you</title>
+<style>
+  :root {
+    --bg:#071018; --panel:#0d1b28; --panel2:#112636; --line:#1e3a4f;
+    --text:#eef6fb; --muted:#a9c2d4; --accent:#2ee6a8; --danger:#ff5d5d; --warn:#ffb340;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--text);
+    background:radial-gradient(1000px 500px at 50% -10%, #12314a, var(--bg));
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width:880px; margin:0 auto; padding:28px 18px 56px; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .mark {
+    width:52px; height:52px; border-radius:14px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#17b98a,#0b6e5a); font-size:28px; font-weight:800;
+    box-shadow:0 10px 30px rgba(46,230,168,.25);
+  }
+  .brand small { color:var(--muted); letter-spacing:.14em; text-transform:uppercase; font-size:11px; }
+  h1 { font-size:clamp(32px,6vw,54px); line-height:1.05; margin:22px 0 10px; }
+  h1 span { color:var(--accent); }
+  .lead { color:var(--muted); font-size:18px; line-height:1.55; max-width:700px; }
+  .card {
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:20px; padding:22px; margin-top:22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  label { font-weight:700; display:block; margin-bottom:10px; }
+  input {
+    width:100%; border-radius:14px; border:1px solid var(--line); background:#08131d;
+    color:var(--text); padding:14px; font:inherit;
+  }
+  input:focus { outline:2px solid var(--accent); outline-offset:2px; }
+  button {
+    border:1px solid var(--line); background:#0a1a28; color:var(--text);
+    padding:13px 20px; border-radius:999px; font:inherit; font-weight:700; cursor:pointer;
+  }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#04241a; border-color:var(--accent); }
+  button.safe { background:#0d3b2e; border-color:#1d7a5f; flex:1; font-size:18px; }
+  button.scam { background:#451a1a; border-color:#8f3434; flex:1; font-size:18px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+  .hidden { display:none !important; }
+  .meta { display:flex; justify-content:space-between; gap:12px; color:var(--muted); flex-wrap:wrap; }
+  .timerbar { height:10px; background:#08131d; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:14px 0 18px; }
+  .timerfill { height:100%; width:100%; background:var(--accent); transition:width .2s linear; }
+  .message {
+    background:#08131d; border:1px solid var(--line); border-radius:16px; padding:18px;
+  }
+  .channel { color:var(--accent); font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+  .sender { color:var(--muted); margin-top:6px; }
+  .message h2 { margin:12px 0 8px; font-size:24px; }
+  .message p { color:#d9eaf4; line-height:1.65; font-size:17px; margin:0; overflow-wrap:anywhere; }
+  .score { font-size:52px; font-weight:850; line-height:1; }
+  .grade { color:var(--accent); font-size:24px; font-weight:800; margin-top:8px; }
+  .review { border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:12px; background:rgba(8,19,29,.55); }
+  .review strong { display:block; margin-bottom:6px; }
+  .review p, .review li { color:var(--muted); line-height:1.55; }
+  .right { color:var(--accent); font-weight:800; }
+  .wrong { color:var(--danger); font-weight:800; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+  .note { color:var(--muted); line-height:1.6; font-size:14px; margin-top:18px; }
+  .error { color:var(--danger); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="mark">S</div>
+    <div>
+      <small>Speck Interface Technologies</small>
+      <div style="font-weight:800;font-size:20px">Speck Phish Hunt</div>
+    </div>
+  </div>
+
+  <h1>Spot the scam <span>before it spots you.</span></h1>
+  <p class="lead">Ten messages. Twenty seconds each. Decide which ones are safe and which ones are scams.
+  Every answer is explained, and your score is saved in an encrypted Rizzbase project.</p>
+
+  <section class="card" id="startCard">
+    <label for="playerName">Your name for the leaderboard</label>
+    <input id="playerName" maxlength="32" placeholder="Example: Paul" autocomplete="name">
+    <div class="row">
+      <button class="primary" id="startButton">Start the hunt</button>
+    </div>
+    <p class="note" id="startNote">The correct answers stay on the server until you finish, so nobody can peek at them in the page.</p>
+  </section>
+
+  <section class="card hidden" id="gameCard">
+    <div class="meta">
+      <span id="roundLabel"></span>
+      <span id="timerLabel"></span>
+    </div>
+    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+    <div class="message">
+      <div class="channel" id="channel"></div>
+      <div class="sender" id="sender"></div>
+      <h2 id="title"></h2>
+      <p id="body"></p>
+    </div>
+    <div class="row">
+      <button class="safe" id="safeButton">Safe</button>
+      <button class="scam" id="scamButton">Scam</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <div class="meta"><span>Your result</span><span id="correctLabel"></span></div>
+    <div class="score" id="finalScore" style="margin-top:14px"></div>
+    <div class="grade" id="finalGrade"></div>
+    <div id="breakdown"></div>
+    <h2 style="margin-top:26px">Leaderboard</h2>
+    <div id="leaderboard"></div>
+    <div class="row">
+      <button class="primary" id="againButton">Play again</button>
+    </div>
+    <p class="note">Scores and scenarios live in one encrypted Rizzbase project file.
+    On the hosted version, that file syncs through a separate Rizzbase mini cloud account that holds only this game.</p>
+  </section>
+</div>
+
+<script>
+  var scenarios = [];
+  var answers = [];
+  var index = 0;
+  var secondsLeft = 20;
+  var timer = null;
+  var playerName = "Player";
+
+  function show(id) {
+    ["startCard", "gameCard", "resultCard"].forEach(function (cardId) {
+      document.getElementById(cardId).classList.toggle("hidden", cardId !== id);
+    });
+  }
+
+  function renderRound() {
+    var scenario = scenarios[index];
+    document.getElementById("roundLabel").textContent = "Round " + (index + 1) + " of " + scenarios.length;
+    document.getElementById("channel").textContent = scenario.channel;
+    document.getElementById("sender").textContent = "From: " + scenario.sender;
+    document.getElementById("title").textContent = scenario.title;
+    document.getElementById("body").textContent = scenario.body;
+    secondsLeft = 20;
+    updateTimer();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      secondsLeft = Math.max(0, secondsLeft - 0.2);
+      updateTimer();
+      if (secondsLeft <= 0) answer("timeout");
+    }, 200);
+  }
+
+  function updateTimer() {
+    document.getElementById("timerLabel").textContent = Math.ceil(secondsLeft) + " seconds left";
+    var fill = document.getElementById("timerFill");
+    fill.style.width = (secondsLeft / 20 * 100) + "%";
+    fill.style.background = secondsLeft <= 5 ? "var(--danger)" : secondsLeft <= 10 ? "var(--warn)" : "var(--accent)";
+  }
+
+  function answer(verdict) {
+    clearInterval(timer);
+    answers.push({ id: scenarios[index].id, verdict: verdict, secondsLeft: Math.round(secondsLeft) });
+    index += 1;
+    if (index < scenarios.length) renderRound();
+    else submit();
+  }
+
+  async function start() {
+    playerName = document.getElementById("playerName").value.trim() || "Player";
+    var note = document.getElementById("startNote");
+    note.textContent = "Loading your messages. The hosted server may need a moment to wake.";
+    try {
+      var response = await fetch("/api/scenarios");
+      if (!response.ok) throw new Error("load failed");
+      var data = await response.json();
+      scenarios = data.scenarios;
+      answers = [];
+      index = 0;
+      show("gameCard");
+      renderRound();
+    } catch (error) {
+      note.innerHTML = '<span class="error">The game could not load. Please try again in a moment.</span>';
+    }
+  }
+
+  async function submit() {
+    show("resultCard");
+    document.getElementById("finalScore").textContent = "Scoring...";
+    var response = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: playerName, answers: answers })
+    });
+    var result = await response.json();
+    document.getElementById("finalScore").textContent = result.score + " points";
+    document.getElementById("finalGrade").textContent = result.grade;
+    document.getElementById("correctLabel").textContent =
+      result.correct + " of " + result.total + " correct, best streak " + result.bestStreak;
+
+    var holder = document.getElementById("breakdown");
+    holder.innerHTML = "";
+    result.breakdown.forEach(function (item) {
+      var div = document.createElement("div");
+      div.className = "review";
+      var flags = item.flags.map(function (flag) { return "<li></li>"; }).join("");
+      div.innerHTML =
+        '<strong><span class="' + (item.correct ? "right" : "wrong") + '">' +
+        (item.correct ? "Correct" : "Missed") + "</span> · " +
+        (item.wasScam ? "It was a scam" : "It was safe") + " · " + item.points + " points</strong>" +
+        "<p></p><ul>" + flags + "</ul><p class='lesson'></p>";
+      div.querySelector("p").textContent = item.title;
+      var items = div.querySelectorAll("li");
+      item.flags.forEach(function (flag, i) { items[i].textContent = flag; });
+      div.querySelector(".lesson").textContent = item.lesson;
+      holder.appendChild(div);
+    });
+
+    var board = document.getElementById("leaderboard");
+    if (!result.leaderboard.length) {
+      board.textContent = "No scores yet.";
+    } else {
+      var rows = result.leaderboard.map(function (entry, i) {
+        return "<tr><td>" + (i + 1) + "</td><td class='name'></td><td>" + entry.score +
+          "</td><td>" + entry.correct + "/" + entry.total + "</td></tr>";
+      }).join("");
+      board.innerHTML = "<table><thead><tr><th>Rank</th><th>Player</th><th>Score</th><th>Correct</th></tr></thead><tbody>" + rows + "</tbody></table>";
+      var names = board.querySelectorAll(".name");
+      result.leaderboard.forEach(function (entry, i) { names[i].textContent = entry.name; });
+    }
+  }
+
+  document.getElementById("startButton").addEventListener("click", start);
+  document.getElementById("againButton").addEventListener("click", start);
+  document.getElementById("safeButton").addEventListener("click", function () { answer("safe"); });
+  document.getElementById("scamButton").addEventListener("click", function () { answer("scam"); });
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: speck-phish-hunt
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: RIZZBASE_PASSPHRASE
+        sync: false
+      - key: RIZZBASE_CLOUD_API_KEY
+        sync: false
+      - key: RIZZBASE_CLOUD_URL
+        value: https://api.rizzbase.tech
+      - key: RIZZBASE_CLOUD_PROJECT
+        value: Speck Phish Hunt

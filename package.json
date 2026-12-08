@@ -1,0 +1,1 @@
+{"dependencies":{"rizzbase":"^1.2.0"},"description":"Phishing awareness game for Speck Interface Technologies, with scores stored in an encrypted Rizzbase project","engines":{"node":">=20"},"main":"server.js","name":"speck-phish-hunt","private":true,"scripts":{"start":"node server.js","test":"node test/game.test.js && node test/integration.test.js"},"version":"1.0.0"}
