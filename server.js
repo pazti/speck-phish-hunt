@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const { GameDb } = require("./db.js");
 const { publicScenario, pickForMode, scoreAnswer, categoryFor, gradeAnswers } = require("./game.js");
 const ICONS = require("./icons.js");
+const desk = require("./desk.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const MAX_ROUNDS = 20;
@@ -47,6 +48,7 @@ function readJson(request) {
 async function createServer(options = {}) {
   const db = options.db || await new GameDb(options.dbOptions || {}).open();
   const indexPath = path.join(__dirname, "public", "index.html");
+  const shieldPath = path.join(__dirname, "public", "shield.html");
   const sessions = new Map();
 
   function pruneSessions() {
@@ -60,7 +62,12 @@ async function createServer(options = {}) {
     try {
       const url = new URL(request.url, "http://localhost");
 
-      if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/shield" || url.pathname.startsWith("/vault/"))) {
+        response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        response.end(fs.readFileSync(shieldPath));
+        return;
+      }
+      if (request.method === "GET" && (url.pathname === "/training" || url.pathname === "/index.html")) {
         response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         response.end(fs.readFileSync(indexPath));
         return;
@@ -177,6 +184,29 @@ async function createServer(options = {}) {
         return;
       }
 
+
+      if (request.method === "GET" && url.pathname === "/api/desk") {
+        sendJson(response, 200, await desk.deskState(db)); return;
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/vault/")) {
+        try { sendJson(response, 200, { record: await desk.openVault(db, decodeURIComponent(url.pathname.slice(11))) }); }
+        catch (e) { sendJson(response, e.status || 500, { error: e.message }); }
+        return;
+      }
+      const deskPosts = {
+        "/api/desk/vault": desk.createVault,
+        "/api/desk/vault/revoke": desk.revokeVault,
+        "/api/desk/access": desk.createAccess,
+        "/api/desk/access/remove": desk.removeAccess,
+        "/api/desk/incidents": desk.createIncident,
+        "/api/desk/incidents/update": desk.updateIncident
+      };
+      if (request.method === "POST" && deskPosts[url.pathname]) {
+        try { sendJson(response, 200, await deskPosts[url.pathname](db, await readJson(request))); }
+        catch (e) { sendJson(response, e.status || 500, { error: e.message || "Something went wrong." }); }
+        return;
+      }
+
       sendJson(response, 404, { error: "Not found." });
     } catch (error) {
       console.error(error);
@@ -192,7 +222,7 @@ if (require.main === module) {
   createServer()
     .then((server) => {
       server.listen(PORT, () => {
-        console.log("Speck Phish Hunt is running on port " + PORT + ".");
+        console.log("Speck Shield Desk is running on port " + PORT + ".");
       });
     })
     .catch((error) => {

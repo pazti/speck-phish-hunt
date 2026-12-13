@@ -1,1 +1,17 @@
-{"dependencies":{"rizzbase":"^1.2.0"},"description":"Phishing awareness game for Speck Interface Technologies, with scores stored in an encrypted Rizzbase project","engines":{"node":">=20"},"main":"server.js","name":"speck-phish-hunt","private":true,"scripts":{"start":"node server.js","test":"node test/game.test.js && node test/integration.test.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "rizzbase": "^1.2.0"
+  },
+  "description": "Speck Shield Desk. Client vault, staff access map and incident logbook for a growing company, with phishing training and records encrypted in Rizzbase",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "server.js",
+  "name": "speck-phish-hunt",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/desk.test.js && node test/game.test.js && node test/integration.test.js"
+  },
+  "version": "2.0.0"
+}

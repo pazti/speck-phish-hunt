@@ -65,7 +65,7 @@ class GameDb {
     }
 
     const existing = await this.db.listLobbies();
-    for (const name of ["scenarios", "scores"]) {
+    for (const name of ["scenarios", "scores", "vault", "access", "incidents"]) {
       const found = existing.find((lobby) => lobby.name === name);
       this.lobbies[name] = found || await this.db.createLobby(name);
     }
@@ -115,6 +115,7 @@ class GameDb {
     // Cache the bank in memory. Rounds and feedback then never reopen the
     // encrypted project; Rizzbase is touched only for seeding and scores.
     this.scenarioCache = await this.readScenarios();
+    await this.seedDesk();
     return this;
   }
 
@@ -171,10 +172,66 @@ class GameDb {
     this.db = new Rizzbase(this.projectPath, this.passphrase, options);
     await this.db.open();
     const existing = await this.db.listLobbies();
-    for (const name of ["scenarios", "scores"]) {
+    for (const name of ["scenarios", "scores", "vault", "access", "incidents"]) {
       this.lobbies[name] = existing.find((lobby) => lobby.name === name);
     }
   }
+
+  async seedDesk() {
+    const now = Date.now();
+    const day = 86400000;
+    const seeds = {
+      vault: [
+        { id:"vault-sample-1", client:"Sample Client Ltd", title:"Q4 payroll summary", classification:"Confidential", owner:"Finance lead", views:3, revoked:false, sample:true, createdAt:new Date(now-2*day).toISOString(), expiresAt:new Date(now+5*day).toISOString(), viewLog:[{at:new Date(now-day).toISOString(), note:"Opened by client finance"}] },
+        { id:"vault-sample-2", client:"Sample Retail Group", title:"Supplier bank details pack", classification:"Restricted", owner:"Operations", views:1, revoked:false, sample:true, createdAt:new Date(now-6*day).toISOString(), expiresAt:new Date(now+1*day).toISOString(), viewLog:[{at:new Date(now-2*day).toISOString(), note:"Opened once"}] }
+      ],
+      access: [
+        { id:"access-sample-1", name:"Adaeze O.", role:"Founder", systems:["Email","Banking","Cloud","Client vault"], status:"active", lastActiveDays:0, sharedPassword:false, sample:true },
+        { id:"access-sample-2", name:"Former contractor", role:"Contractor", systems:["Email","Cloud","Client vault"], status:"left", lastActiveDays:41, sharedPassword:true, sample:true },
+        { id:"access-sample-3", name:"Junior support", role:"Support", systems:["Email","Client vault","Banking"], status:"active", lastActiveDays:2, sharedPassword:true, sample:true },
+        { id:"access-sample-4", name:"Ops manager", role:"Operations", systems:["Email","Cloud"], status:"active", lastActiveDays:96, sharedPassword:false, sample:true }
+      ],
+      incidents: [
+        { id:"incident-sample-1", title:"Supplier invoice bank account changed by email", severity:"High", status:"Investigating", reporter:"Finance lead", sample:true, createdAt:new Date(now-1*day).toISOString(), timeline:[{at:new Date(now-1*day).toISOString(), note:"Payment paused. Supplier called on known number."},{at:new Date(now-20*3600000).toISOString(), note:"Real supplier confirmed account never changed."}] },
+        { id:"incident-sample-2", title:"Staff mailbox received OTP request", severity:"Medium", status:"Contained", reporter:"Support", sample:true, createdAt:new Date(now-3*day).toISOString(), timeline:[{at:new Date(now-3*day).toISOString(), note:"Password reset and sessions revoked."}] }
+      ]
+    };
+    for (const [kind, rows] of Object.entries(seeds)) {
+      const existing = await this.db.listYaps(this.lobbies[kind].id);
+      if (!existing.length) {
+        for (const row of rows) await this.db.createYap(this.lobbies[kind].id, row.id, row);
+      }
+    }
+  }
+
+  async deskRecords(kind) {
+    const yaps = await this.db.listYaps(this.lobbies[kind].id);
+    return yaps.map((yap) => yap.data).filter(Boolean);
+  }
+
+  writeRecord(kind, entry, update) {
+    const job = async () => {
+      const apply = async () => {
+        if (update) await this.db.updateYap(this.lobbies[kind].id, entry.id, entry);
+        else await this.db.createYap(this.lobbies[kind].id, entry.id, entry);
+      };
+      await apply();
+      if (this.cloud.enabled) {
+        try { await this.cloud.push(this.projectPath); }
+        catch (error) {
+          if (error.code !== "VERSION_CONFLICT") throw error;
+          await this.cloud.pull(this.projectPath);
+          await this.openAgain();
+          try { await apply(); } catch (_) { await this.db.updateYap(this.lobbies[kind].id, entry.id, entry); }
+          await this.cloud.push(this.projectPath);
+        }
+      }
+      return entry;
+    };
+    this.writeQueue = this.writeQueue.then(job, job);
+    return this.writeQueue;
+  }
+
 
   async health() {
     const scenarios = await this.scenarios();
@@ -185,6 +242,7 @@ class GameDb {
       projectFile: path.basename(this.projectPath),
       scenarios: scenarios.length,
       scoresSaved: scores.length,
+      deskRecords: (await this.deskRecords('vault')).length + (await this.deskRecords('access')).length + (await this.deskRecords('incidents')).length,
       cloudSync: this.cloud.enabled,
       cloudVersion: this.cloud.enabled ? this.cloud.version : null
     };
