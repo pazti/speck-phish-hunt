@@ -49,8 +49,10 @@ nav.side .count.hot{color:var(--red);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;margin-top:6px}
 .enc b{display:block;font-size:13px}
 .enc span{color:var(--muted);font-size:12px;line-height:1.45;display:block}
-.themebtn{width:100%;background:transparent;border:1px solid var(--hairline);color:var(--muted);border-radius:6px;padding:9px 12px;font-weight:600;font-size:13px}
-.themebtn:hover{color:var(--text);background:var(--hover)}
+.themeseg{display:inline-flex;flex:none;background:var(--input);border:1px solid var(--hairline);border-radius:6px;padding:3px;gap:2px}
+.themeseg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:4px;font-weight:650;font-size:13px;line-height:1.2}
+.themeseg button.active{background:var(--raised);color:var(--text)}
+.themeseg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--canvas);border-bottom:1px solid var(--hairline)}
@@ -256,7 +258,7 @@ td .btn{width:100%;justify-content:center;margin-top:8px;padding:11px}
 .updateform{grid-template-columns:1fr}
 .alert{flex-direction:column;align-items:stretch}
 .alert .btn{justify-content:center}
-.bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sidebar);border-top:1px solid var(--hairline);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sidebar);border-top:1px solid var(--hairline);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .bottomnav button,.bottomnav a{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:8px 2px;border-radius:6px;text-align:center;position:relative}
 .bottomnav button.active{color:var(--text)}
 .bottomnav button.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--blue);border-radius:2px}
@@ -264,7 +266,9 @@ footer{padding-bottom:110px}
 }
 @media(max-width:560px){
 .live{display:none}
-.topbar .btn.primary{padding:8px 12px;font-size:13px}
+.topbar{gap:8px}
+.themeseg button{padding:6px 8px;font-size:12px}
+.topbar .btn.primary{padding:8px 10px;font-size:13px}
 .topbar h2{font-size:15px}
 }
 </style>
@@ -279,11 +283,9 @@ footer{padding-bottom:110px}
     <button data-tab="vault">Client Vault<span class="count" id="navVault"></span></button>
     <button data-tab="access">Access Map<span class="count hot" id="navAccess"></span></button>
     <button data-tab="incidents">Incident Logbook<span class="count" id="navIncidents"></span></button>
-    <a href="/training">Staff Training</a>
   </nav>
   <div class="sidefoot">
     <div class="enc"><span class="dot"></span><div><b>Records encrypted</b><span id="encLine">Stored in Rizzbase. The security tool does not become the leak.</span></div></div>
-    <button class="themebtn" id="themeBtn" type="button">Switch to light paper</button>
   </div>
 </aside>
 
@@ -292,6 +294,7 @@ footer{padding-bottom:110px}
   <h2 id="pageTitle">Overview</h2>
   <div class="search"><input id="searchBox" type="search" placeholder="Search this page" aria-label="Search this page"></div>
   <div class="live"><i></i><span id="liveLine">Desk live</span></div>
+  <span class="themeseg" role="group" aria-label="Colour theme"><button type="button" id="themeLight" aria-pressed="false">Light</button><button type="button" id="themeDark" aria-pressed="true">Dark</button></span>
   <button class="btn primary" id="primaryAction" type="button">Create vault link</button>
 </header>
 
@@ -339,7 +342,7 @@ footer{padding-bottom:110px}
   <div class="how">
     <div class="panel"><span class="step">01 CLIENT DATA VAULT</span><h4>Links that expire</h4><p>A document gets an expiring link, a view count and a revoke button. The owner sees every opening.</p></div>
     <div class="panel"><span class="step">02 STAFF ACCESS MAP</span><h4>Who can reach what</h4><p>Former staff, shared passwords, dormant accounts and access beyond role are flagged the moment a record lands.</p></div>
-    <div class="panel"><span class="step">03 INCIDENT LOGBOOK</span><h4>One clean timeline</h4><p>Severity, reporter, status and proof in one record a founder can show a client with confidence. Staff phishing training lives <a href="/training">inside the same product</a>.</p></div>
+    <div class="panel"><span class="step">03 INCIDENT LOGBOOK</span><h4>One clean timeline</h4><p>Severity, reporter, status and proof in one record a founder can show a client with confidence.</p></div>
   </div>
 </section>
 
@@ -421,7 +424,7 @@ footer{padding-bottom:110px}
 </main>
 
 <footer>
-  <strong>Speck Shield Desk</strong> by Paul Adamu for the Speck Interface Technologies second screening. Cybersecurity and web development in one working tool, with records encrypted in Rizzbase, the database Paul built. Staff training lives at <a href="/training">the training page</a>.
+  <strong>Speck Shield Desk</strong> by Paul Adamu for the Speck Interface Technologies second screening. Cybersecurity and web development in one working tool, with records encrypted in Rizzbase, the database Paul built.
 </footer>
 </div>
 </div>
@@ -431,7 +434,6 @@ footer{padding-bottom:110px}
   <button data-tab="vault">Vault</button>
   <button data-tab="access">Access</button>
   <button data-tab="incidents">Incidents</button>
-  <a href="/training">Training</a>
 </nav>
 
 <section id="vaultOpen" class="vaultopen hidden">
@@ -472,12 +474,19 @@ function vaultState(v){return v.revoked?"revoked":v.expired?"expired":(Date.pars
 /* Theme */
 const savedTheme=localStorage.getItem("shieldTheme");
 if(savedTheme) document.documentElement.dataset.theme=savedTheme;
-function paintTheme(){$("#themeBtn").textContent=document.documentElement.dataset.theme==="light"?"Switch to dark desk":"Switch to light paper"}
-paintTheme();
-$("#themeBtn").onclick=()=>{
-  const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+function paintTheme(){
+  const light=document.documentElement.dataset.theme==="light";
+  $("#themeLight").classList.toggle("active",light);
+  $("#themeDark").classList.toggle("active",!light);
+  $("#themeLight").setAttribute("aria-pressed",String(light));
+  $("#themeDark").setAttribute("aria-pressed",String(!light));
+}
+function setTheme(next){
   document.documentElement.dataset.theme=next;localStorage.setItem("shieldTheme",next);paintTheme();
-};
+}
+paintTheme();
+$("#themeLight").onclick=()=>setTheme("light");
+$("#themeDark").onclick=()=>setTheme("dark");
 
 /* Tabs */
 const titles={overview:"Overview",vault:"Client Vault",access:"Access Map",incidents:"Incident Logbook"};

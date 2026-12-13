@@ -2,7 +2,7 @@
   "dependencies": {
     "rizzbase": "^1.2.0"
   },
-  "description": "Speck Shield Desk. Client vault, staff access map and incident logbook for a growing company, with phishing training and records encrypted in Rizzbase",
+  "description": "Speck Shield Desk. Client vault, staff access map and incident logbook for a growing company, with records encrypted in Rizzbase",
   "engines": {
     "node": ">=20"
   },

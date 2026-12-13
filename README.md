@@ -9,7 +9,6 @@ Live: https://speck-phish-hunt.onrender.com/
 1. **Client Data Vault.** Share a client document record through a link that expires, counts every opening, shows the owner a view log and can be revoked at once. Only a fingerprint of the link is stored, never a usable link.
 2. **Staff Access Map.** Every person and the systems they can reach in one view. Former staff with live access, shared passwords, dormant accounts and sensitive access beyond role are flagged the moment a record lands. One button removes all access.
 3. **Incident Logbook.** Severity, reporter, status and a clean timeline for every incident, ready to show a client.
-4. **Staff Training.** The phishing awareness game with 264 scenarios lives at `/training` inside the same product.
 
 ## Storage
 
@@ -22,7 +21,7 @@ npm install
 RIZZBASE_PASSPHRASE="choose a strong passphrase" npm start
 ```
 
-Open http://localhost:3000 for the Shield Desk and http://localhost:3000/training for staff training.
+Open http://localhost:3000 for the Shield Desk. The front page carries a clear Light and Dark toggle.
 
 ## Tests
 

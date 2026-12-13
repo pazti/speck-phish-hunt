@@ -47,7 +47,6 @@ function readJson(request) {
 
 async function createServer(options = {}) {
   const db = options.db || await new GameDb(options.dbOptions || {}).open();
-  const indexPath = path.join(__dirname, "public", "index.html");
   const shieldPath = path.join(__dirname, "public", "shield.html");
   const sessions = new Map();
 
@@ -67,9 +66,9 @@ async function createServer(options = {}) {
         response.end(fs.readFileSync(shieldPath));
         return;
       }
-      if (request.method === "GET" && (url.pathname === "/training" || url.pathname === "/index.html")) {
-        response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        response.end(fs.readFileSync(indexPath));
+      if (request.method === "GET" && (url.pathname === "/training" || url.pathname.startsWith("/training/") || url.pathname === "/index.html")) {
+        response.writeHead(302, { location: "/", "cache-control": "no-store" });
+        response.end();
         return;
       }
 
