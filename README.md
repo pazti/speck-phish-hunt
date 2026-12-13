@@ -21,7 +21,7 @@ npm install
 RIZZBASE_PASSPHRASE="choose a strong passphrase" npm start
 ```
 
-Open http://localhost:3000 for the Shield Desk. The front page carries a clear Light and Dark toggle.
+Open http://localhost:3000 for the Shield Desk. The interface is light only by design, with no theme toggle.
 
 ## Tests
 

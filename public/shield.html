@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <title>Speck Shield Desk. Client vault, access map and incident logbook</title>
 <meta name="description" content="One security desk for a growing company. Share client documents with expiring links, see who can reach what, and keep a clean incident timeline. Records are encrypted in Rizzbase.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -10,14 +12,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
---canvas:#101614;--panel:#171e1b;--raised:#1e2723;--hairline:#2e3a35;
---text:#ede8dc;--muted:#a8ada2;--faint:#7d857c;--blue:#2f8fe8;--green:#2fbf71;
---amber:#e8a33d;--red:#e5484d;--paper:#f6f1e7;--ink:#141a17;--input:#121815;
---sidebar:#141a17;--hover:#1c2521;--shadow:none;
-}
-html[data-theme="light"]{
---canvas:#f7f4ec;--panel:#ffffff;--raised:#f1ebdd;--hairline:#ddd6c7;
---text:#17201b;--muted:#5c665e;--faint:#8a928a;--input:#fbf9f3;--sidebar:#fffdf7;--hover:#f4efe2;
+color-scheme:light;
+--canvas:#f3f5f8;--panel:#ffffff;--raised:#f6f8fb;--hairline:#e1e7ef;
+--text:#142033;--muted:#5d6b7f;--faint:#8a97a8;--blue:#1769e0;--green:#12805c;
+--amber:#b7791f;--red:#d92d20;--paper:#fff7e8;--ink:#101828;--input:#ffffff;
+--sidebar:#ffffff;--hover:#eef4ff;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px rgba(16,24,40,.06);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -49,10 +48,6 @@ nav.side .count.hot{color:var(--red);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;margin-top:6px}
 .enc b{display:block;font-size:13px}
 .enc span{color:var(--muted);font-size:12px;line-height:1.45;display:block}
-.themeseg{display:inline-flex;flex:none;background:var(--input);border:1px solid var(--hairline);border-radius:6px;padding:3px;gap:2px}
-.themeseg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:4px;font-weight:650;font-size:13px;line-height:1.2}
-.themeseg button.active{background:var(--raised);color:var(--text)}
-.themeseg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--canvas);border-bottom:1px solid var(--hairline)}
@@ -77,7 +72,7 @@ footer{padding:20px 24px 34px;color:var(--muted);font-size:13px;line-height:1.7;
 .btn{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:10px 16px;font-weight:650;font-size:14px;border:1px solid transparent;white-space:nowrap}
 .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn.primary:hover{filter:brightness(1.08)}
-.btn.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn.outline{background:transparent;border-color:#c9c0aa;color:var(--ink)}
 .btn.ghost{background:transparent;border-color:var(--hairline);color:var(--text);padding:7px 12px;font-size:13px}
 .btn.ghost:hover{background:var(--hover)}
@@ -89,7 +84,7 @@ footer{padding:20px 24px 34px;color:var(--muted);font-size:13px;line-height:1.7;
 .pill.bad{color:var(--red);border-color:rgba(229,72,77,.55)}
 .pill.blue{color:var(--blue);border-color:rgba(47,143,232,.5)}
 
-/* Risk strip. Pixlpin dark financial pattern. */
+/* Risk strip. Risk strip pattern. */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
 .tile{background:var(--panel);border:1px solid var(--hairline);border-top:3px solid var(--hairline);border-radius:8px;padding:18px 20px 16px;text-align:left;color:var(--text);width:100%}
 .tile:hover{background:var(--hover)}
@@ -267,10 +262,42 @@ footer{padding-bottom:110px}
 @media(max-width:560px){
 .live{display:none}
 .topbar{gap:8px}
-.themeseg button{padding:6px 8px;font-size:12px}
 .topbar .btn.primary{padding:8px 10px;font-size:13px}
 .topbar h2{font-size:15px}
 }
+
+/* Light only polish */
+body{background:linear-gradient(180deg,#f8fafc 0,#eef2f7 100%);letter-spacing:-.005em}
+.shell{grid-template-columns:248px minmax(0,1fr)}
+.sidebar{padding:22px 16px 16px;box-shadow:8px 0 30px rgba(16,24,40,.04)}
+.brand{padding:4px 8px 20px}.brand img{width:42px;height:42px;border-radius:11px;box-shadow:0 6px 16px rgba(23,105,224,.18)}
+.brand strong{font-size:17px}.workspace{margin:18px 8px 8px;background:#f6f8fb;border:1px solid var(--hairline);border-radius:10px;padding:11px 12px}
+nav.side{gap:4px}nav.side button{padding:11px 12px 11px 15px;border-radius:10px;color:#43536a}
+nav.side button.active{background:#e8f1fe;color:#0f4fa8;font-weight:700}nav.side button.active::before{width:4px;background:var(--blue)}
+.topbar{height:64px;background:#fff;padding:0 28px;box-shadow:0 1px 0 rgba(16,24,40,.04)}
+.topbar h2{font-size:18px}.search input{border-radius:10px;padding:10px 13px;background:#f8fafc}
+.content{padding:28px;max-width:1460px}
+.opening{border:0;border-radius:18px;padding:38px 40px 32px;margin-bottom:20px;background:linear-gradient(120deg,#fff7e8 0%,#fffdf7 55%,#eaf2ff 100%);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.opening::after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border:42px solid rgba(23,105,224,.08);border-radius:50%}
+.opening h1{font-size:clamp(34px,4.6vw,54px);position:relative;z-index:1}.opening p,.opening .actions,.opening .sample{position:relative;z-index:1}
+.btn{border-radius:10px;padding:11px 17px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}.btn.primary{box-shadow:0 8px 18px rgba(23,105,224,.22)}.btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.outline{background:#fff;border-color:#cfd8e3;color:var(--ink)}.btn.ghost{background:#fff}
+.pill{border-radius:999px;padding:3px 9px;background:#fff}.pill.good{background:#ecfdf3}.pill.warn{background:#fffaeb}.pill.bad{background:#fef3f2}.pill.blue{background:#eff6ff}
+.tiles{gap:18px;margin-bottom:18px}.tile{border:1px solid var(--hairline);border-top:4px solid #d7e0ea;border-radius:16px;padding:20px 22px 18px;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
+.tile:hover{background:#fff;transform:translateY(-2px);box-shadow:0 14px 32px rgba(16,24,40,.09)}
+.panel{border-radius:16px;box-shadow:var(--shadow)}.panelhead{padding:20px 22px 14px}.panelbody{padding:4px 22px 22px}
+.grid{gap:18px}.col{gap:18px}.alert{background:#fff;border-radius:12px;padding:16px 17px}.alert.danger{background:#fffafa}.alert.clear{background:#f6fef9}
+th{background:#f8fafc;color:#66758a;padding:11px 18px}td{padding:13px 18px}tbody tr:hover{background:#f8fbff}
+.avatar{border-radius:9px;background:#eef4ff;color:#315b8f}.avatar.hot{background:#fef3f2}
+.seg{border-radius:10px;background:#f2f5f9}.seg button{border-radius:7px;padding:7px 13px}.seg button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(16,24,40,.12)}
+input,select,textarea{border-radius:10px;padding:12px 13px;background:#fff}input:focus,select:focus,textarea:focus{outline:3px solid rgba(23,105,224,.16)}
+.checks label{border-radius:10px;background:#fbfcfe}.notice{border-radius:12px;background:#f6fef9}.notice.bad{background:#fffafa}
+.actioncard{border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}.how{gap:18px}.how .panel{padding:20px 22px}
+.metrics div{background:#fbfcfe}.clock div{background:#fff}.chart .bar{background:#dbe5f1}.bottomnav{background:#fff;box-shadow:0 -8px 24px rgba(16,24,40,.07)}
+.vaultopen .panel{border-radius:18px;padding:34px}
+@media(max-width:820px){.content{padding:18px 14px 100px}.opening{padding:28px 22px;border-radius:16px}.topbar{height:60px;padding:0 14px}}
+@media(max-width:560px){.topbar .btn.primary{padding:9px 11px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -294,7 +321,6 @@ footer{padding-bottom:110px}
   <h2 id="pageTitle">Overview</h2>
   <div class="search"><input id="searchBox" type="search" placeholder="Search this page" aria-label="Search this page"></div>
   <div class="live"><i></i><span id="liveLine">Desk live</span></div>
-  <span class="themeseg" role="group" aria-label="Colour theme"><button type="button" id="themeLight" aria-pressed="false">Light</button><button type="button" id="themeDark" aria-pressed="true">Dark</button></span>
   <button class="btn primary" id="primaryAction" type="button">Create vault link</button>
 </header>
 
@@ -306,7 +332,7 @@ footer{padding-bottom:110px}
     <h1>One desk for the security work startups leave in chat.</h1>
     <p>Share client documents through links that expire and can be revoked. See exactly who can reach banking, cloud and client files. When something goes wrong, keep one clean timeline instead of scattered messages. Every record here is stored encrypted in Rizzbase.</p>
     <div class="actions">
-      <button class="btn dark" type="button" data-goto="vault">Open Client Vault</button>
+      <button class="btn solid" type="button" data-goto="vault">Open Client Vault</button>
       <button class="btn outline" type="button" data-goto="access">Review access risks</button>
     </div>
     <div class="sample">Sample records are marked. Add your own and watch the desk react. No account needed for this screening demo.</div>
@@ -470,23 +496,6 @@ function countdown(iso){
 }
 function riskScore(p){return Math.min(100,p.flags.length*32+p.systems.length*6)}
 function vaultState(v){return v.revoked?"revoked":v.expired?"expired":(Date.parse(v.expiresAt)-Date.now()<48*3600000?"expiring":"active")}
-
-/* Theme */
-const savedTheme=localStorage.getItem("shieldTheme");
-if(savedTheme) document.documentElement.dataset.theme=savedTheme;
-function paintTheme(){
-  const light=document.documentElement.dataset.theme==="light";
-  $("#themeLight").classList.toggle("active",light);
-  $("#themeDark").classList.toggle("active",!light);
-  $("#themeLight").setAttribute("aria-pressed",String(light));
-  $("#themeDark").setAttribute("aria-pressed",String(!light));
-}
-function setTheme(next){
-  document.documentElement.dataset.theme=next;localStorage.setItem("shieldTheme",next);paintTheme();
-}
-paintTheme();
-$("#themeLight").onclick=()=>setTheme("light");
-$("#themeDark").onclick=()=>setTheme("dark");
 
 /* Tabs */
 const titles={overview:"Overview",vault:"Client Vault",access:"Access Map",incidents:"Incident Logbook"};
