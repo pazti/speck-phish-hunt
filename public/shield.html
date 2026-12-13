@@ -1,154 +1,421 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speck Shield Desk. Client vault, access map and incident logbook</title>
 <meta name="description" content="One security desk for a growing company. Share client documents with expiring links, see who can reach what, and keep a clean incident timeline. Records are encrypted in Rizzbase.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f9fc;--panel:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#475569;--blue:#116fdf;--deep:#072c59;--mint:#ecfdf5;--mintline:#a7f3d0;--green:#047857;--amber:#fff7e5;--amberline:#ffe1a0;--brown:#92400e;--rose:#fce7eb;--roseline:#fecdd3;--red:#be123c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px 72px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{display:flex;gap:12px;align-items:center}.brand img{width:50px;height:50px;border-radius:14px}
-.brand small{display:block;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:11px;font-weight:700}
-.brand strong{font-size:20px;color:var(--deep)}
-nav{display:flex;gap:4px;background:#eef2f7;border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
-nav button,a.navlink{border:0;background:transparent;padding:9px 15px;border-radius:999px;font:inherit;font-weight:650;color:#334155;cursor:pointer;text-decoration:none}
-nav button.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(17,111,223,.35)}
-.hero{padding:52px 0 28px;background:radial-gradient(460px 340px at 88% 10%,rgba(167,243,208,.45),transparent 65%)}
-.kicker{display:inline-block;background:var(--amber);border:1px solid var(--amberline);color:var(--brown);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-h1{font-size:clamp(38px,6vw,64px);line-height:1.03;margin:18px 0 14px;letter-spacing:-.025em;max-width:820px}
-h1 span{color:var(--blue)}
-.lead{color:var(--muted);font-size:19px;line-height:1.6;max-width:760px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}
-.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 24px rgba(15,23,42,.06)}
-.stat b{display:block;font-size:36px;color:var(--deep)}.stat span{color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.card h2{margin:0 0 8px;font-size:26px;letter-spacing:-.02em}.card h3{margin:0 0 6px}
-.muted{color:var(--muted);line-height:1.6}.small{font-size:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#f1f5f9;color:#334155}
-.pill.good{background:var(--mint);border-color:var(--mintline);color:var(--green)}
-.pill.warn{background:var(--amber);border-color:var(--amberline);color:var(--brown)}
-.pill.bad{background:var(--rose);border-color:var(--roseline);color:var(--red)}
-.pill.blue{background:#e8f2fd;border-color:#bfdbfe;color:var(--deep)}
-.item{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#fff}
-.item p{margin:6px 0;color:var(--muted);line-height:1.55}
-label{display:block;font-weight:700;margin:14px 0 7px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;background:#fff;color:var(--text)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
-button.primary{background:var(--blue);color:#fff;border:1px solid #0c5fba;border-radius:999px;padding:14px 22px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #0c5fba;margin-top:16px}
-button.ghost{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;cursor:pointer}
-button.danger{background:var(--rose);border:1px solid var(--roseline);color:var(--red);border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;cursor:pointer}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks label{margin:0;font-weight:600;display:flex;gap:8px;align-items:center}
-.checks input{width:auto}
+:root{
+--canvas:#101614;--panel:#171e1b;--raised:#1e2723;--hairline:#2e3a35;
+--text:#ede8dc;--muted:#a8ada2;--faint:#7d857c;--blue:#2f8fe8;--green:#2fbf71;
+--amber:#e8a33d;--red:#e5484d;--paper:#f6f1e7;--ink:#141a17;--input:#121815;
+--sidebar:#141a17;--hover:#1c2521;--shadow:none;
+}
+html[data-theme="light"]{
+--canvas:#f7f4ec;--panel:#ffffff;--raised:#f1ebdd;--hairline:#ddd6c7;
+--text:#17201b;--muted:#5c665e;--faint:#8a928a;--input:#fbf9f3;--sidebar:#fffdf7;--hover:#f4efe2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--text);font-family:"Instrument Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 .hidden{display:none!important}
-.timeline{border-left:3px solid #bfdbfe;margin:12px 0 0 6px;padding-left:16px}
-.timeline div{margin:10px 0}.timeline time{color:var(--muted);font-size:13px}
-.notice{border-radius:14px;padding:16px;margin-top:16px;line-height:1.6}
-.notice.good{background:var(--mint);border:1px solid var(--mintline);color:#065f46}
-.notice.bad{background:var(--rose);border:1px solid var(--roseline);color:var(--red)}
-code{word-break:break-all;background:#f1f5f9;padding:2px 6px;border-radius:6px}
-footer{margin-top:44px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:22px}
-@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
-@media(max-width:560px){.wrap{padding:0 14px 48px}.stats{grid-template-columns:1fr 1fr}.hero{padding-top:34px}nav{border-radius:22px}}
+
+/* Shell. Pixlpin financial compliance pattern. */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--sidebar);border-right:1px solid var(--hairline);display:flex;flex-direction:column;padding:18px 14px 14px;z-index:30}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 6px 18px;border-bottom:1px solid var(--hairline)}
+.brand img{width:38px;height:38px;border-radius:8px;flex:none}
+.brand small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.brand strong{display:block;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.workspace{margin:16px 6px 6px}
+.workspace span{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.workspace b{font-size:13px;font-weight:600}
+nav.side{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+nav.side button,nav.side a{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:var(--muted);padding:10px 12px 10px 14px;border-radius:6px;font-weight:550;font-size:14px}
+nav.side button:hover,nav.side a:hover{background:var(--hover);color:var(--text);text-decoration:none}
+nav.side button.active{background:var(--raised);color:var(--text)}
+nav.side button.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--blue);border-radius:2px}
+nav.side .count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+nav.side .count.hot{color:var(--red);font-weight:600}
+.sidefoot{margin-top:auto;border-top:1px solid var(--hairline);padding-top:14px}
+.enc{display:flex;gap:9px;align-items:flex-start;padding:0 6px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;margin-top:6px}
+.enc b{display:block;font-size:13px}
+.enc span{color:var(--muted);font-size:12px;line-height:1.45;display:block}
+.themebtn{width:100%;background:transparent;border:1px solid var(--hairline);color:var(--muted);border-radius:6px;padding:9px 12px;font-weight:600;font-size:13px}
+.themebtn:hover{color:var(--text);background:var(--hover)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--canvas);border-bottom:1px solid var(--hairline)}
+.topbar h2{font-size:16px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.search{flex:1;max-width:420px;margin:0 auto}
+.search input{width:100%;background:var(--input);border:1px solid var(--hairline);border-radius:6px;color:var(--text);padding:8px 12px;font:inherit;font-size:13px}
+.search input::placeholder{color:var(--faint)}
+.live{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);display:block}
+.content{padding:24px;max-width:1440px;width:100%;margin:0 auto}
+footer{padding:20px 24px 34px;color:var(--muted);font-size:13px;line-height:1.7;border-top:1px solid var(--hairline);max-width:1440px;width:100%;margin:auto auto 0}
+
+/* Warm paper opening. Lapa discipline, one headline, one action row. */
+.opening{background:var(--paper);color:var(--ink);border:1px solid var(--hairline);border-radius:8px;padding:30px 32px 26px;margin-bottom:16px}
+.opening .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6b5a2e;font-weight:600}
+.opening h1{font-size:clamp(30px,4.4vw,48px);line-height:1.04;letter-spacing:-.03em;margin:12px 0 10px;max-width:760px;font-weight:700}
+.opening p{color:#47524a;font-size:16px;line-height:1.6;max-width:760px;margin:0}
+.opening .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.opening .sample{margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7261}
+
+/* Buttons and pills */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:10px 16px;font-weight:650;font-size:14px;border:1px solid transparent;white-space:nowrap}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.outline{background:transparent;border-color:#c9c0aa;color:var(--ink)}
+.btn.ghost{background:transparent;border-color:var(--hairline);color:var(--text);padding:7px 12px;font-size:13px}
+.btn.ghost:hover{background:var(--hover)}
+.btn.danger{background:transparent;border-color:rgba(229,72,77,.55);color:var(--red);padding:7px 12px;font-size:13px}
+.btn.danger:hover{background:rgba(229,72,77,.1)}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--hairline);color:var(--muted);white-space:nowrap}
+.pill.good{color:var(--green);border-color:rgba(47,191,113,.45)}
+.pill.warn{color:var(--amber);border-color:rgba(232,163,61,.5)}
+.pill.bad{color:var(--red);border-color:rgba(229,72,77,.55)}
+.pill.blue{color:var(--blue);border-color:rgba(47,143,232,.5)}
+
+/* Risk strip. Pixlpin dark financial pattern. */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--hairline);border-top:3px solid var(--hairline);border-radius:8px;padding:18px 20px 16px;text-align:left;color:var(--text);width:100%}
+.tile:hover{background:var(--hover)}
+.tile.danger{border-top-color:var(--red)}
+.tile.review{border-top-color:var(--amber)}
+.tile.clear{border-top-color:var(--green)}
+.tile .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.tile .num{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.tile .meaning{color:var(--muted);font-size:13px;line-height:1.45}
+
+/* Overview grid */
+.grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--hairline);border-radius:8px;overflow:hidden}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px 12px;flex-wrap:wrap}
+.panelhead h3{margin:0;font-size:16px;letter-spacing:-.01em}
+.panelhead p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.panelbody{padding:4px 20px 20px}
+.panelbody.flush{padding:0}
+
+/* Alert cards. Pixlpin help desk pattern, one action each. */
+.alert{display:flex;gap:16px;align-items:center;background:var(--raised);border:1px solid var(--hairline);border-left:4px solid var(--amber);border-radius:6px;padding:15px 16px;margin-top:10px}
+.alert.danger{border-left-color:var(--red);border-color:rgba(229,72,77,.4)}
+.alert.clear{border-left-color:var(--green)}
+.alert .grow{flex:1;min-width:0}
+.alert h4{margin:0 0 3px;font-size:15px;font-weight:650}
+.alert p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.alert .meta{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+
+/* Tables. Pixlpin audit log and CRM pipeline patterns. */
+table{width:100%;border-collapse:collapse}
+th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);font-weight:500;text-align:left;padding:10px 16px;border-bottom:1px solid var(--hairline);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--hairline);vertical-align:middle;font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{height:52px}
+tbody tr:hover{background:var(--hover)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;gap:11px;align-items:center;min-width:0}
+.avatar{width:32px;height:32px;border-radius:6px;background:var(--raised);border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;color:var(--muted);flex:none}
+.avatar.hot{color:var(--red);border-color:rgba(229,72,77,.5)}
+.who b{display:block;font-weight:600;line-height:1.3}
+.who span{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.mono-sm{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.meter{display:flex;align-items:center;gap:9px;min-width:118px}
+.meter .track{flex:1;height:5px;background:var(--hairline);border-radius:3px;overflow:hidden}
+.meter .fill{height:100%;background:var(--amber);border-radius:3px}
+.meter .fill.hot{background:var(--red)}
+.meter .fill.ok{background:var(--green)}
+.meter span{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#accessList table{table-layout:fixed}
+#accessList td .btn{white-space:normal;text-align:center;line-height:1.3}
+#accessList .pill{white-space:normal;line-height:1.5;text-align:left}
+.empty{padding:30px 20px;text-align:center;color:var(--muted)}
+.empty b{color:var(--text);display:block;margin-bottom:4px}
+
+/* Right rail. Pixlpin workflow monitoring pattern. */
+.clock{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hairline);border-top:1px solid var(--hairline)}
+.clock div{background:var(--panel);padding:14px 18px}
+.clock .label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint)}
+.clock .value{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:3px}
+.clock .value.hot{color:var(--red)}
+.chart{display:flex;align-items:flex-end;gap:5px;height:96px;padding:18px 20px 8px;border-top:1px solid var(--hairline)}
+.chart .bar{flex:1;background:var(--hairline);border-radius:2px 2px 0 0;min-height:4px;position:relative}
+.chart .bar.hot{background:var(--amber)}
+.chart .bar.today{background:var(--blue)}
+.chartaxis{display:flex;justify-content:space-between;padding:4px 20px 14px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+.feed{border-top:1px solid var(--hairline)}
+.feedrow{display:flex;gap:12px;padding:11px 20px;border-bottom:1px solid var(--hairline);font-size:13px;align-items:baseline}
+.feedrow:last-child{border-bottom:0}
+.feedrow time{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);white-space:nowrap}
+.feedrow p{margin:0;color:var(--muted);line-height:1.45}
+.feedrow b{color:var(--text);font-weight:600}
+
+/* Segmented tabs */
+.seg{display:inline-flex;background:var(--input);border:1px solid var(--hairline);border-radius:6px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:4px;font-weight:600;font-size:13px}
+.seg button .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);margin-left:5px}
+.seg button.active{background:var(--raised);color:var(--text)}
+.seg button.active .n{color:var(--muted)}
+
+/* Forms */
+form .field{margin-top:14px}
+label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
+label .hint{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:400;margin-top:2px}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--hairline);border-radius:6px;color:var(--text);padding:11px 12px;font:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checks label{display:flex;gap:8px;align-items:center;margin:0;font-weight:500;background:var(--input);border:1px solid var(--hairline);border-radius:6px;padding:10px 12px;cursor:pointer}
+.checks input{width:auto;accent-color:var(--blue)}
+.switchrow{display:flex;gap:9px;align-items:center;margin-top:14px;font-weight:550}
+.switchrow input{width:auto;accent-color:var(--amber)}
+.notice{border:1px solid rgba(47,191,113,.45);border-left:4px solid var(--green);background:var(--raised);border-radius:6px;padding:14px 16px;margin-top:16px;line-height:1.6;font-size:14px;word-break:break-word}
+.notice.bad{border-color:rgba(229,72,77,.5);border-left-color:var(--red)}
+.notice code{font-family:"IBM Plex Mono",monospace;font-size:12px;word-break:break-all;background:var(--input);border:1px solid var(--hairline);padding:2px 6px;border-radius:4px}
+.formgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hairline);border-bottom:1px solid var(--hairline)}
+.metrics div{background:var(--panel);padding:14px 18px}
+.metrics .label{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint)}
+.metrics .value{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.actioncards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.actioncard{background:var(--panel);border:1px solid var(--hairline);border-left:4px solid var(--amber);border-radius:8px;padding:16px 18px;text-align:left;color:var(--text);width:100%}
+.actioncard.danger{border-left-color:var(--red)}
+.actioncard.clear{border-left-color:var(--green)}
+.actioncard b{display:block;font-size:15px;margin-bottom:4px}
+.actioncard span{color:var(--muted);font-size:13px;line-height:1.5;display:block}
+.actioncard .go{color:var(--blue);font-weight:650;font-size:13px;margin-top:10px;display:block}
+
+/* Incident timeline */
+.incident{border-bottom:1px solid var(--hairline);padding:18px 20px}
+.incident:last-child{border-bottom:0}
+.incident .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.incident h4{margin:0;font-size:15.5px;font-weight:650;flex:1;min-width:200px}
+.incident .sub{color:var(--muted);font-size:13px;margin-top:5px}
+.timeline{margin:14px 0 0 5px;border-left:2px solid var(--hairline);padding-left:18px}
+.timeline div{position:relative;padding:5px 0}
+.timeline div::before{content:"";position:absolute;left:-23px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--canvas);border:2px solid var(--faint)}
+.timeline div:last-child::before{border-color:var(--blue)}
+.timeline time{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.timeline p{margin:1px 0 0;color:var(--muted);font-size:13.5px}
+.updateform{display:grid;grid-template-columns:1fr 180px auto;gap:10px;margin-top:14px;align-items:end}
+.updateform label{margin:0}
+
+/* How it works strip */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.how .panel{padding:18px 20px}
+.how .step{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;color:var(--blue);font-weight:600}
+.how h4{margin:8px 0 5px;font-size:15.5px}
+.how p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+
+/* Vault open page */
+.vaultopen{max-width:680px;margin:48px auto;padding:0 20px}
+.vaultopen .panel{padding:30px 32px}
+.vaultopen h1{font-size:30px;letter-spacing:-.02em;margin:12px 0 10px;line-height:1.15}
+.vaultopen p{color:var(--muted);line-height:1.65}
+
+/* Motion. Sentinel pattern only. */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rise{animation:rise .45s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Mobile. Pttrns pattern, bottom navigation, status first rows. */
+.bottomnav{display:none}
+@media(max-width:1080px){
+.grid{grid-template-columns:1fr}
+.tiles{grid-template-columns:1fr 1fr}
+.formgrid{grid-template-columns:1fr}
+.how{grid-template-columns:1fr}
+.actioncards{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+.shell{grid-template-columns:1fr}
+.sidebar{display:none}
+.content{padding:16px 14px 96px}
+.topbar{padding:0 14px;gap:12px}
+.search{display:none}
+.opening{padding:24px 20px}
+.tiles{gap:10px}
+.tile{padding:14px 16px}
+.tile .num{font-size:34px}
+.metrics{grid-template-columns:1fr 1fr}
+table,thead,tbody,tr,td{display:block}
+thead{display:none}
+tbody tr{height:auto;padding:14px 16px;border-bottom:1px solid var(--hairline)}
+td{border:0;padding:3px 0}
+td .btn{width:100%;justify-content:center;margin-top:8px;padding:11px}
+.updateform{grid-template-columns:1fr}
+.alert{flex-direction:column;align-items:stretch}
+.alert .btn{justify-content:center}
+.bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sidebar);border-top:1px solid var(--hairline);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button,.bottomnav a{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:8px 2px;border-radius:6px;text-align:center;position:relative}
+.bottomnav button.active{color:var(--text)}
+.bottomnav button.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--blue);border-radius:2px}
+footer{padding-bottom:110px}
+}
+@media(max-width:560px){
+.live{display:none}
+.topbar .btn.primary{padding:8px 12px;font-size:13px}
+.topbar h2{font-size:15px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="brand"><img src="/logo.svg" alt="Speck logo"><div><small>Speck Interface Technologies</small><strong>Speck Shield Desk</strong></div></div>
-  <nav aria-label="Shield Desk">
+<div class="shell" id="shell">
+<aside class="sidebar">
+  <div class="brand"><img src="/logo.svg" alt="Speck logo"><div><small>Speck Interface</small><strong>Shield Desk</strong></div></div>
+  <div class="workspace"><span>Workspace</span><b>Speck company desk</b></div>
+  <nav class="side" aria-label="Shield Desk">
     <button data-tab="overview" class="active">Overview</button>
-    <button data-tab="vault">Client Vault</button>
-    <button data-tab="access">Access Map</button>
-    <button data-tab="incidents">Incident Logbook</button>
-    <a class="navlink" href="/training">Staff Training</a>
+    <button data-tab="vault">Client Vault<span class="count" id="navVault"></span></button>
+    <button data-tab="access">Access Map<span class="count hot" id="navAccess"></span></button>
+    <button data-tab="incidents">Incident Logbook<span class="count" id="navIncidents"></span></button>
+    <a href="/training">Staff Training</a>
   </nav>
+  <div class="sidefoot">
+    <div class="enc"><span class="dot"></span><div><b>Records encrypted</b><span id="encLine">Stored in Rizzbase. The security tool does not become the leak.</span></div></div>
+    <button class="themebtn" id="themeBtn" type="button">Switch to light paper</button>
+  </div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+  <h2 id="pageTitle">Overview</h2>
+  <div class="search"><input id="searchBox" type="search" placeholder="Search this page" aria-label="Search this page"></div>
+  <div class="live"><i></i><span id="liveLine">Desk live</span></div>
+  <button class="btn primary" id="primaryAction" type="button">Create vault link</button>
 </header>
 
-<section id="vaultOpen" class="hidden">
-  <div class="hero"><span class="kicker">Client Vault</span><h1 id="vaultOpenTitle">Opening your document record</h1><p class="lead" id="vaultOpenBody">Please wait while we check this link.</p><div id="vaultOpenNotice"></div></div>
-</section>
-
-<main id="deskMain">
-<section class="hero">
-  <span class="kicker">Built for a growing company</span>
-  <h1>One desk for the security work <span>startups leave in chat.</span></h1>
-  <p class="lead">Share client documents through links that expire and can be revoked. See exactly who can reach banking, cloud and client files. When something goes wrong, keep one clean timeline instead of scattered messages. Every record here is stored encrypted in Rizzbase.</p>
-  <div class="stats">
-    <div class="stat"><b id="statVault">…</b><span>active vault links</span></div>
-    <div class="stat"><b id="statRisk">…</b><span>access risks flagged</span></div>
-    <div class="stat"><b id="statPeople">…</b><span>people needing review</span></div>
-    <div class="stat"><b id="statIncidents">…</b><span>open incidents</span></div>
-  </div>
-  <p class="muted small">Sample records are marked clearly. Add your own below and watch the desk react. Nothing here needs an account for this screening demo.</p>
-</section>
+<main class="content" id="deskMain">
 
 <section data-panel="overview">
-  <div class="grid">
-    <div class="card"><h2>What needs attention first</h2><div id="attention"><p class="muted">Loading the desk.</p></div></div>
-    <div class="card"><h2>How the three tools work together</h2>
-      <div class="item"><h3>1. Client Data Vault</h3><p>A document gets an expiring link, a view count and a revoke button. The owner sees every opening.</p></div>
-      <div class="item"><h3>2. Staff Access Map</h3><p>Each person and system sits in one view. Former staff, shared passwords, dormant accounts and access beyond role are flagged at once.</p></div>
-      <div class="item"><h3>3. Incident Logbook</h3><p>Every incident carries severity, owner, status and a timeline a founder can show a client with confidence.</p></div>
-      <div class="item"><h3>Plus staff training</h3><p>The phishing game that started this build now lives as training inside the same product. <a href="/training">Open Staff Training</a>.</p></div>
+  <div class="opening rise">
+    <span class="kicker">Built for a growing company</span>
+    <h1>One desk for the security work startups leave in chat.</h1>
+    <p>Share client documents through links that expire and can be revoked. See exactly who can reach banking, cloud and client files. When something goes wrong, keep one clean timeline instead of scattered messages. Every record here is stored encrypted in Rizzbase.</p>
+    <div class="actions">
+      <button class="btn dark" type="button" data-goto="vault">Open Client Vault</button>
+      <button class="btn outline" type="button" data-goto="access">Review access risks</button>
     </div>
+    <div class="sample">Sample records are marked. Add your own and watch the desk react. No account needed for this screening demo.</div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="panel rise">
+        <div class="panelhead"><div><h3>Needs attention</h3><p>One signal at a time. Danger first, then review.</p></div></div>
+        <div class="panelbody" id="attention"><p class="mono-sm">LOADING THE DESK</p></div>
+      </div>
+      <div class="panel rise">
+        <div class="panelhead"><div><h3>Latest desk activity</h3><p>Evidence rows, newest first.</p></div></div>
+        <div class="panelbody flush" id="activityTable"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel rise">
+        <div class="panelhead"><div><h3>Response clock</h3><p>How long open work has waited.</p></div></div>
+        <div class="clock" id="clock"></div>
+        <div class="chart" id="chart" aria-label="Desk events over the last fourteen days"></div>
+        <div class="chartaxis"><span>14 days ago</span><span>Events per day</span><span>Today</span></div>
+      </div>
+      <div class="panel rise">
+        <div class="panelhead"><div><h3>Live log</h3><p>Every opening, flag and update.</p></div></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how">
+    <div class="panel"><span class="step">01 CLIENT DATA VAULT</span><h4>Links that expire</h4><p>A document gets an expiring link, a view count and a revoke button. The owner sees every opening.</p></div>
+    <div class="panel"><span class="step">02 STAFF ACCESS MAP</span><h4>Who can reach what</h4><p>Former staff, shared passwords, dormant accounts and access beyond role are flagged the moment a record lands.</p></div>
+    <div class="panel"><span class="step">03 INCIDENT LOGBOOK</span><h4>One clean timeline</h4><p>Severity, reporter, status and proof in one record a founder can show a client with confidence. Staff phishing training lives <a href="/training">inside the same product</a>.</p></div>
   </div>
 </section>
 
 <section data-panel="vault" class="hidden">
-  <div class="grid">
-    <div class="card"><h2>Client Data Vault</h2><p class="muted">Create a share record. You get a link once. Only its fingerprint is stored, so the database never holds a usable link.</p>
+  <div class="formgrid">
+    <div class="panel rise">
+      <div class="panelhead"><div><h3>Create a share record</h3><p>You get the link once. Only its fingerprint is stored, so the database never holds a usable link.</p></div></div>
+      <div class="panelbody">
       <form id="vaultForm">
-        <label>Client name<input name="client" required placeholder="Example: Ada Ventures Ltd"></label>
-        <label>Document title<input name="title" required placeholder="Example: Signed service agreement"></label>
-        <label>Classification<select name="classification"><option>Confidential</option><option>Restricted</option><option>Internal</option></select></label>
-        <label>Owner<input name="owner" placeholder="Example: Finance lead"></label>
-        <label>Link life in days<input name="expiresDays" type="number" min="1" max="30" value="7"></label>
-        <label>Note for the client<textarea name="note" rows="3" placeholder="What should the client know before opening?"></textarea></label>
-        <button class="primary" type="submit">Create expiring link</button>
+        <div class="field"><label>Client name<input name="client" required placeholder="Example: Ada Ventures Ltd"></label></div>
+        <div class="field"><label>Document title<input name="title" required placeholder="Example: Signed service agreement"></label></div>
+        <div class="field"><label>Classification<select name="classification"><option>Confidential</option><option>Restricted</option><option>Internal</option></select></label></div>
+        <div class="field"><label>Owner<input name="owner" placeholder="Example: Finance lead"></label></div>
+        <div class="field"><label>Link life in days<span class="hint">1 to 30 days, then it dies on its own</span><input name="expiresDays" type="number" min="1" max="30" value="7"></label></div>
+        <div class="field"><label>Note for the client<textarea name="note" rows="3" placeholder="What should the client know before opening?"></textarea></label></div>
+        <div class="field"><button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:13px">Create expiring link</button></div>
       </form>
       <div id="vaultNotice"></div>
+      </div>
     </div>
-    <div class="card"><h2>Vault records</h2><div id="vaultList"><p class="muted">Loading.</p></div></div>
+    <div class="panel rise">
+      <div class="metrics" id="vaultMetrics"></div>
+      <div class="panelhead"><div><h3>Vault records</h3><p>Client, fingerprint, expiry countdown, views, revoke.</p></div>
+        <div class="seg" id="vaultSeg" role="tablist"></div>
+      </div>
+      <div class="panelbody flush" id="vaultList"><div class="empty">Loading.</div></div>
+    </div>
   </div>
 </section>
 
 <section data-panel="access" class="hidden">
-  <div class="grid">
-    <div class="card"><h2>Add a person</h2><p class="muted">The map flags risk the moment a record lands. Try a former contractor who still reaches the cloud.</p>
+  <div class="actioncards" id="accessCards"></div>
+  <div class="formgrid">
+    <div class="panel rise">
+      <div class="panelhead"><div><h3>Add a person</h3><p>The map flags risk the moment a record lands. Try a former contractor who still reaches the cloud.</p></div></div>
+      <div class="panelbody">
       <form id="accessForm">
-        <label>Name<input name="name" required placeholder="Example: Tunde B."></label>
-        <label>Role<input name="role" placeholder="Example: Junior support"></label>
-        <label>Status<select name="status"><option value="active">Still with the company</option><option value="left">Has left</option></select></label>
-        <label>Days since last active<input name="lastActiveDays" type="number" min="0" value="0"></label>
-        <label>Systems this person can reach</label>
-        <div class="checks" id="systemChecks"></div>
-        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="sharedPassword" style="width:auto"> Uses a shared password</label>
-        <button class="primary" type="submit">Add to access map</button>
+        <div class="field"><label>Name<input name="name" required placeholder="Example: Tunde B."></label></div>
+        <div class="field"><label>Role<input name="role" placeholder="Example: Junior support"></label></div>
+        <div class="field"><label>Status<select name="status"><option value="active">Still with the company</option><option value="left">Has left</option></select></label></div>
+        <div class="field"><label>Days since last active<input name="lastActiveDays" type="number" min="0" value="0"></label></div>
+        <div class="field"><label>Systems this person can reach</label><div class="checks" id="systemChecks"></div></div>
+        <label class="switchrow"><input type="checkbox" name="sharedPassword"> Uses a shared password</label>
+        <div class="field"><button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:13px">Add to access map</button></div>
       </form>
       <div id="accessNotice"></div>
+      </div>
     </div>
-    <div class="card"><h2>Who can reach what</h2><div id="accessList"><p class="muted">Loading.</p></div></div>
+    <div class="panel rise">
+      <div class="panelhead"><div><h3>Who can reach what</h3><p>Highest risk first. Former staff sort to the top in red.</p></div></div>
+      <div class="panelbody flush" id="accessList"><div class="empty">Loading.</div></div>
+    </div>
   </div>
 </section>
 
 <section data-panel="incidents" class="hidden">
-  <div class="grid">
-    <div class="card"><h2>Open an incident</h2><p class="muted">One record, one timeline. Add updates as the team acts, then close it with proof.</p>
+  <div class="formgrid">
+    <div class="panel rise">
+      <div class="panelhead"><div><h3>Open an incident</h3><p>One record, one timeline. Add updates as the team acts, then close it with proof.</p></div></div>
+      <div class="panelbody">
       <form id="incidentForm">
-        <label>What happened<input name="title" required placeholder="Example: Supplier asked to change bank account by email"></label>
-        <label>Severity<select name="severity"><option>Medium</option><option>High</option><option>Low</option></select></label>
-        <label>Reported by<input name="reporter" placeholder="Example: Finance lead"></label>
-        <label>First action taken<textarea name="detail" rows="3" placeholder="Example: Payment paused and supplier called on the known number."></textarea></label>
-        <button class="primary" type="submit">Open incident</button>
+        <div class="field"><label>What happened<input name="title" required placeholder="Example: Supplier asked to change bank account by email"></label></div>
+        <div class="field"><label>Severity<select name="severity"><option>Medium</option><option>High</option><option>Low</option></select></label></div>
+        <div class="field"><label>Reported by<input name="reporter" placeholder="Example: Finance lead"></label></div>
+        <div class="field"><label>First action taken<textarea name="detail" rows="3" placeholder="Example: Payment paused and supplier called on the known number."></textarea></label></div>
+        <div class="field"><button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:13px">Open incident</button></div>
       </form>
       <div id="incidentNotice"></div>
+      </div>
     </div>
-    <div class="card"><h2>Incident logbook</h2><div id="incidentList"><p class="muted">Loading.</p></div></div>
+    <div class="panel rise">
+      <div class="panelhead"><div><h3>Incident logbook</h3><p>Evidence rows with a timeline under each one.</p></div>
+        <div class="seg" id="incidentSeg" role="tablist"></div>
+      </div>
+      <div id="incidentList"><div class="empty">Loading.</div></div>
+    </div>
   </div>
 </section>
 </main>
@@ -157,19 +424,88 @@ footer{margin-top:44px;color:var(--muted);line-height:1.7;border-top:1px solid v
   <strong>Speck Shield Desk</strong> by Paul Adamu for the Speck Interface Technologies second screening. Cybersecurity and web development in one working tool, with records encrypted in Rizzbase, the database Paul built. Staff training lives at <a href="/training">the training page</a>.
 </footer>
 </div>
+</div>
+
+<nav class="bottomnav" aria-label="Shield Desk mobile">
+  <button data-tab="overview" class="active">Overview</button>
+  <button data-tab="vault">Vault</button>
+  <button data-tab="access">Access</button>
+  <button data-tab="incidents">Incidents</button>
+  <a href="/training">Training</a>
+</nav>
+
+<section id="vaultOpen" class="vaultopen hidden">
+  <div class="panel">
+    <span class="pill blue">Client Vault</span>
+    <h1 id="vaultOpenTitle">Opening your document record</h1>
+    <p id="vaultOpenBody">Please wait while we check this link.</p>
+    <div id="vaultOpenNotice"></div>
+  </div>
+</section>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const when=s=>new Date(s).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const dayOnly=s=>new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
 const systems=["Email","Banking","Cloud","Client vault","Payroll","Social accounts"];
 $("#systemChecks").innerHTML=systems.map(s=>`<label><input type="checkbox" name="systems" value="${s}"> ${s}</label>`).join("");
+let STATE=null, vaultFilter="active", incidentFilter="open", counted=false;
 
-$$("nav button[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
-  $$("nav button[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));
-  $$("[data-panel]").forEach(p=>p.classList.toggle("hidden",p.dataset.panel!==btn.dataset.tab));
+function ageText(iso){
+  const ms=Date.now()-Date.parse(iso); if(!isFinite(ms)) return "";
+  const h=Math.floor(ms/3600000);
+  if(h<1) return "under an hour old";
+  if(h<24) return h+"h old";
+  const d=Math.floor(h/24); return d+"d old";
+}
+function countdown(iso){
+  const ms=Date.parse(iso)-Date.now();
+  if(ms<=0) return "expired";
+  const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000);
+  return d>0 ? d+"d "+h+"h left" : h+"h left";
+}
+function riskScore(p){return Math.min(100,p.flags.length*32+p.systems.length*6)}
+function vaultState(v){return v.revoked?"revoked":v.expired?"expired":(Date.parse(v.expiresAt)-Date.now()<48*3600000?"expiring":"active")}
+
+/* Theme */
+const savedTheme=localStorage.getItem("shieldTheme");
+if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+function paintTheme(){$("#themeBtn").textContent=document.documentElement.dataset.theme==="light"?"Switch to dark desk":"Switch to light paper"}
+paintTheme();
+$("#themeBtn").onclick=()=>{
+  const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+  document.documentElement.dataset.theme=next;localStorage.setItem("shieldTheme",next);paintTheme();
+};
+
+/* Tabs */
+const titles={overview:"Overview",vault:"Client Vault",access:"Access Map",incidents:"Incident Logbook"};
+const primary={overview:["Create vault link","vault"],vault:["Create vault link","vault"],access:["Add a person","access"],incidents:["Open incident","incidents"]};
+function goto(tab){
+  $$("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  $$("[data-panel]").forEach(p=>p.classList.toggle("hidden",p.dataset.panel!==tab));
+  $("#pageTitle").textContent=titles[tab];
+  $("#primaryAction").textContent=primary[tab][0];
+  $("#searchBox").value="";applySearch("");
   window.scrollTo({top:0,behavior:"smooth"});
-}));
+}
+$$("[data-tab]").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.tab)));
+$$("[data-goto]").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.goto)));
+$("#primaryAction").onclick=()=>{
+  const tab=primary[Object.keys(titles).find(t=>titles[t]===$("#pageTitle").textContent)||"overview"][1];
+  goto(tab);
+  setTimeout(()=>{const f=$(`[data-panel="${tab}"] form input`);if(f)f.focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"})},60);
+};
+
+/* Search filters rows on the visible page */
+function applySearch(q){
+  q=q.trim().toLowerCase();
+  $$("[data-search]").forEach(el=>{
+    el.style.display=(!q||el.dataset.search.toLowerCase().includes(q))?"":"none";
+  });
+}
+$("#searchBox").addEventListener("input",e=>applySearch(e.target.value));
 
 async function post(path,body){
   const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -177,79 +513,192 @@ async function post(path,body){
   if(!r.ok) throw new Error(data.error||"Something went wrong.");
   return data;
 }
-function notice(el,text,ok=true){el.innerHTML=`<div class="notice ${ok?"good":"bad"}">${text}</div>`}
+function notice(el,text,ok=true){el.innerHTML=`<div class="notice ${ok?"":"bad"}">${text}</div>`}
+
+function events(state){
+  const out=[];
+  state.vault.forEach(v=>{
+    out.push({at:v.createdAt,actor:v.owner,text:`created a vault link for <b>${esc(v.client)}</b>`,status:vaultState(v)==="active"?"good":"bad",label:vaultState(v)});
+    (v.viewLog||[]).forEach(x=>out.push({at:x.at,actor:v.client,text:esc(x.note).toLowerCase(),status:"blue",label:"vault"}));
+  });
+  state.access.filter(p=>p.flags.length).forEach(p=>out.push({at:new Date().toISOString(),actor:p.name,text:`flagged. ${esc(p.flags[0])}`,status:"bad",label:"access risk"}));
+  state.incidents.forEach(i=>{
+    out.push({at:i.createdAt,actor:i.reporter,text:`opened <b>${esc(i.title)}</b>`,status:i.severity==="High"?"bad":"warn",label:i.severity});
+    (i.timeline||[]).slice(1).forEach(x=>out.push({at:x.at,actor:i.title,text:esc(x.note),status:i.status==="Resolved"?"good":"blue",label:i.status}));
+  });
+  return out.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+}
+
+function countUp(el,target){
+  if(counted||matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=target;return}
+  const start=performance.now();
+  const tick=t=>{const p=Math.min(1,(t-start)/600);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
 
 function render(state){
-  $("#statVault").textContent=state.summary.vaultActive;
-  $("#statRisk").textContent=state.summary.accessRisks;
-  $("#statPeople").textContent=state.summary.peopleAtRisk;
-  $("#statIncidents").textContent=state.summary.openIncidents;
+  STATE=state;
+  const s=state.summary;
+  $("#navVault").textContent=s.vaultActive||"";
+  $("#navAccess").textContent=s.peopleAtRisk||"";
+  $("#navIncidents").textContent=s.openIncidents||"";
+  $("#liveLine").textContent="Desk live · "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 
+  const tiles=[
+    {tab:"incidents",label:"Open incidents",num:s.openIncidents,cls:s.highIncidents?"danger":s.openIncidents?"review":"clear",meaning:s.highIncidents?s.highIncidents+" at high severity. Act on those first.":s.openIncidents?"Open work waiting on the team.":"Nothing open. The desk is clear."},
+    {tab:"access",label:"Access risks",num:s.accessRisks,cls:s.accessRisks?"danger":"clear",meaning:s.accessRisks?"Flags across "+s.peopleAtRisk+" people. Remove what should not exist.":"No access risk flagged."},
+    {tab:"vault",label:"Active vault links",num:s.vaultActive,cls:"clear",meaning:"Expiring links in client hands right now."},
+    {tab:"access",label:"People needing review",num:s.peopleAtRisk,cls:s.peopleAtRisk?"review":"clear",meaning:s.peopleAtRisk?"Former staff, shared passwords or dormant accounts.":"Every person looks clean."}
+  ];
+  $("#tiles").innerHTML=tiles.map((t,i)=>`<button type="button" class="tile ${t.cls} rise" style="animation-delay:${i*60}ms" data-tile="${t.tab}"><span class="label">${t.label}</span><div class="num" data-count="${t.num}">0</div><div class="meaning">${t.meaning}</div></button>`).join("");
+  $$("[data-count]").forEach(el=>countUp(el,Number(el.dataset.count)));
+  counted=true;
+  $$("[data-tile]").forEach(b=>b.onclick=()=>goto(b.dataset.tile));
+
+  /* Needs attention. Danger cards first, one action each. */
+  const risks=[...state.access].filter(p=>p.flags.length).sort((a,b)=>riskScore(b)-riskScore(a));
+  const openInc=state.incidents.filter(i=>i.status!=="Resolved");
+  const expiring=state.vault.filter(v=>vaultState(v)==="expiring");
+  let alerts="";
+  risks.forEach(p=>{alerts+=`<div class="alert danger" data-search="${esc(p.name+" "+p.flags.join(" "))}"><div class="grow"><h4>${esc(p.name)} still holds access</h4><p>${p.flags.map(esc).join(". ")}.</p><div class="meta">${esc(p.role)} · ${p.systems.length} systems · ${p.sample?"sample record":"live record"}</div></div><button class="btn danger" data-remove="${esc(p.id)}">Remove all access</button></div>`});
+  openInc.slice(0,2).forEach(i=>{alerts+=`<div class="alert ${i.severity==="High"?"danger":""}" data-search="${esc(i.title)}"><div class="grow"><h4>${esc(i.title)}</h4><p>Reported by ${esc(i.reporter)}. Status ${esc(i.status.toLowerCase())}.</p><div class="meta">${esc(i.severity)} severity · ${ageText(i.createdAt)}</div></div><button class="btn ghost" data-goto2="incidents">Open logbook</button></div>`});
+  expiring.forEach(v=>{alerts+=`<div class="alert" data-search="${esc(v.client+" "+v.title)}"><div class="grow"><h4>Vault link expiring soon</h4><p>${esc(v.title)} for ${esc(v.client)} dies in ${countdown(v.expiresAt)}.</p><div class="meta">Opened ${Number(v.views||0)} times · owner ${esc(v.owner)}</div></div><button class="btn danger" data-revoke="${esc(v.id)}">Revoke now</button></div>`});
+  $("#attention").innerHTML=alerts||`<div class="alert clear"><div class="grow"><h4>Desk is clear</h4><p>No access risk, no open incident, no link about to expire.</p></div><span class="pill good">Clear</span></div>`;
+
+  /* Activity table and live feed */
+  const ev=events(state);
+  $("#activityTable").innerHTML=ev.length?`<table><thead><tr><th>Actor</th><th>Event</th><th>Status</th><th class="num">When</th></tr></thead><tbody>${
+    ev.slice(0,7).map(e=>`<tr data-search="${esc(e.actor)}"><td><div class="who"><span class="avatar ${e.status==="bad"?"hot":""}">${initials(e.actor)}</span><div><b>${esc(e.actor)}</b></div></div></td><td style="color:var(--muted)">${e.text}</td><td><span class="pill ${e.status}">${esc(e.label)}</span></td><td class="num mono-sm">${when(e.at)}</td></tr>`).join("")
+  }</tbody></table>`:`<div class="empty"><b>No activity yet</b>Add a record and it lands here.</div>`;
+  $("#feed").innerHTML=ev.slice(0,6).map(e=>`<div class="feedrow"><time>${when(e.at)}</time><p><b>${esc(e.actor)}</b> ${e.text}</p></div>`).join("")||`<div class="empty">Quiet.</div>`;
+
+  /* Response clock and fourteen day chart */
+  const oldest=openInc.length?Math.max(...openInc.map(i=>Date.now()-Date.parse(i.createdAt))):0;
+  const oldestText=!openInc.length?"0h":oldest<3600000?"under 1h":oldest<86400000?Math.floor(oldest/3600000)+"h":Math.floor(oldest/86400000)+"d";
+  $("#clock").innerHTML=`
+    <div><span class="label">Oldest open incident</span><div class="value ${s.highIncidents?"hot":""}">${oldestText}</div></div>
+    <div><span class="label">High severity open</span><div class="value ${s.highIncidents?"hot":""}">${s.highIncidents}</div></div>
+    <div><span class="label">People at risk</span><div class="value">${s.peopleAtRisk}</div></div>
+    <div><span class="label">Vault views total</span><div class="value">${state.vault.reduce((n,v)=>n+Number(v.views||0),0)}</div></div>`;
+  const days=Array.from({length:14},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(13-i));return d});
+  const counts=days.map(d=>ev.filter(e=>{const t=new Date(e.at);return t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()&&t.getDate()===d.getDate()}).length);
+  const max=Math.max(1,...counts);
+  $("#chart").innerHTML=counts.map((c,i)=>`<div class="bar ${i===13?"today":c===max&&c>0?"hot":""}" style="height:${Math.max(5,c/max*100)}%" title="${dayOnly(days[i])}: ${c} events"></div>`).join("");
+
+  renderVault(state);renderAccess(state);renderIncidents(state);
+  bindActions();
+}
+
+function seg(el,items,active,onpick){
+  el.innerHTML=items.map(([key,label,n])=>`<button type="button" data-seg="${key}" class="${key===active?"active":""}">${label}<span class="n">${n}</span></button>`).join("");
+  el.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>onpick(b.dataset.seg));
+}
+
+function renderVault(state){
+  const by=k=>state.vault.filter(v=>vaultState(v)===k).length;
+  $("#vaultMetrics").innerHTML=[
+    ["Active links",by("active")+by("expiring")],["Expiring soon",by("expiring")],
+    ["Revoked",by("revoked")],["Views total",state.vault.reduce((n,v)=>n+Number(v.views||0),0)]
+  ].map(([l,v])=>`<div><span class="label">${l}</span><div class="value">${v}</div></div>`).join("");
+  seg($("#vaultSeg"),[["active","Active",by("active")+by("expiring")],["expiring","Expiring",by("expiring")],["revoked","Revoked",by("revoked")],["expired","Expired",by("expired")],["all","All",state.vault.length]],vaultFilter,k=>{vaultFilter=k;renderVault(state);bindActions()});
+  const rows=state.vault.filter(v=>vaultFilter==="all"?true:vaultFilter==="active"?["active","expiring"].includes(vaultState(v)):vaultState(v)===vaultFilter);
+  $("#vaultList").innerHTML=rows.length?`<table><thead><tr><th>Document</th><th>Status</th><th>Expiry</th><th class="num">Views</th><th></th></tr></thead><tbody>${
+    rows.map(v=>{const st=vaultState(v);return `<tr data-search="${esc(v.client+" "+v.title+" "+v.owner)}">
+      <td><div class="who"><span class="avatar ${v.classification==="Restricted"?"hot":""}">${initials(v.client)}</span><div><b>${esc(v.title)}</b><span>${esc(v.client)} · owner ${esc(v.owner)}${v.sample?" · sample":""}</span><span class="mono-sm">${esc(String(v.id).slice(0,18))}</span></div></div></td>
+      <td><span class="pill ${st==="active"?"good":st==="expiring"?"warn":"bad"}">${st}</span> <span class="pill ${v.classification==="Restricted"?"bad":v.classification==="Confidential"?"warn":"blue"}">${esc(v.classification)}</span></td>
+      <td class="mono-sm">${st==="active"||st==="expiring"?countdown(v.expiresAt):when(v.expiresAt)}</td>
+      <td class="num">${Number(v.views||0)}</td>
+      <td class="num">${st==="active"||st==="expiring"?`<button class="btn danger" data-revoke="${esc(v.id)}">Revoke</button>`:""}</td></tr>`}).join("")
+  }</tbody></table>`:`<div class="empty"><b>No records in this view</b>Create a share record and it lands here.</div>`;
+}
+
+function renderAccess(state){
   const risks=state.access.filter(p=>p.flags.length);
-  $("#attention").innerHTML =
-    (risks.length?risks.map(p=>`<div class="item"><div class="row"><strong>${esc(p.name)}</strong><span class="pill bad">${p.flags.length} risk${p.flags.length>1?"s":""}</span>${p.sample?'<span class="pill">Sample</span>':""}</div><p>${p.flags.map(esc).join(". ")}.</p><button class="danger" data-remove="${esc(p.id)}">Remove all access</button></div>`).join(""):'<p class="muted">No access risks right now.</p>')
-    + state.incidents.filter(i=>i.status!=="Resolved").slice(0,2).map(i=>`<div class="item"><div class="row"><strong>${esc(i.title)}</strong><span class="pill ${i.severity==="High"?"bad":"warn"}">${esc(i.severity)}</span><span class="pill blue">${esc(i.status)}</span></div><p>Reported by ${esc(i.reporter)}.</p></div>`).join("");
+  const former=state.access.filter(p=>p.status==="left"&&p.systems.length);
+  const shared=state.access.filter(p=>p.sharedPassword);
+  $("#accessCards").innerHTML=[
+    {cls:former.length?"danger":"clear",title:former.length?former.length+" former staff still hold access":"No former staff hold access",body:former.length?former.map(p=>esc(p.name)).join(", ")+". Remove before anything else.":"Leavers are cut off cleanly.",go:"Review people below"},
+    {cls:shared.length?"":"clear",title:shared.length?shared.length+" shared passwords in use":"No shared passwords",body:shared.length?"One leak opens every account sharing that password.":"Every person carries their own credential.",go:"See who below"},
+    {cls:risks.length?"":"clear",title:risks.length?state.summary.accessRisks+" risk flags open":"Access map is clean",body:risks.length?"Dormant accounts and access beyond role included.":"Nothing flagged across the team.",go:"Work the table"}
+  ].map(c=>`<div class="actioncard ${c.cls}"><b>${c.title}</b><span>${c.body}</span><span class="go">${c.go}</span></div>`).join("");
+  const rows=[...state.access].sort((a,b)=>riskScore(b)-riskScore(a));
+  $("#accessList").innerHTML=rows.length?`<table><colgroup><col style="width:40%"><col style="width:17%"><col style="width:19%"><col style="width:10%"><col style="width:14%"></colgroup><thead><tr><th>Person</th><th>Systems</th><th>Risk</th><th>Last active</th><th></th></tr></thead><tbody>${
+    rows.map(p=>{const score=riskScore(p);return `<tr data-search="${esc(p.name+" "+p.role+" "+p.systems.join(" "))}">
+      <td><div class="who"><span class="avatar ${p.flags.length?"hot":""}">${initials(p.name)}</span><div><b>${esc(p.name)}</b><span>${esc(p.role)}${p.sample?" · sample":""}</span></div></div>
+      <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap"><span class="pill ${p.status==="left"?"bad":"good"}">${p.status==="left"?"Has left":"Active staff"}</span>${p.flags.map(f=>`<span class="pill bad">${esc(f)}</span>`).join("")}</div></td>
+      <td><b>${p.systems.length}</b><div class="mono-sm" style="white-space:normal">${p.systems.length?p.systems.map(esc).join(", "):"nothing"}</div></td>
+      <td><div class="meter"><div class="track"><div class="fill ${score>=60?"hot":score>=32?"":"ok"}" style="width:${Math.max(score,4)}%"></div></div><span>${score}</span></div></td>
+      <td class="mono-sm">${Number(p.lastActiveDays)||0}d ago</td>
+      <td class="num">${p.flags.length?`<button class="btn danger" data-remove="${esc(p.id)}">Remove access</button>`:'<span class="pill good">Clear</span>'}</td></tr>`}).join("")
+  }</tbody></table>`:`<div class="empty"><b>No people yet</b>Add a person and the map judges them at once.</div>`;
+}
 
-  $("#vaultList").innerHTML=state.vault.map(v=>`<div class="item">
-    <div class="row"><strong>${esc(v.title)}</strong><span class="pill ${v.classification==="Restricted"?"bad":v.classification==="Confidential"?"warn":"blue"}">${esc(v.classification)}</span>${v.sample?'<span class="pill">Sample</span>':""}${v.revoked?'<span class="pill bad">Revoked</span>':v.expired?'<span class="pill bad">Expired</span>':'<span class="pill good">Link active</span>'}</div>
-    <p>Client: ${esc(v.client)}. Owner: ${esc(v.owner)}. Opened ${Number(v.views||0)} time${Number(v.views)===1?"":"s"}. Expires ${when(v.expiresAt)}.</p>
-    ${(v.viewLog||[]).length?`<div class="timeline">${v.viewLog.slice(-3).map(x=>`<div><time>${when(x.at)}</time><br>${esc(x.note)}</div>`).join("")}</div>`:""}
-    ${!v.revoked&&!v.expired?`<p><button class="danger" data-revoke="${esc(v.id)}">Revoke link now</button></p>`:""}
-  </div>`).join("")||'<p class="muted">No vault records yet.</p>';
+function renderIncidents(state){
+  const open=state.incidents.filter(i=>i.status!=="Resolved");
+  const review=state.incidents.filter(i=>["Open","Investigating"].includes(i.status));
+  const resolved=state.incidents.filter(i=>i.status==="Resolved");
+  seg($("#incidentSeg"),[["open","Open",open.length],["review","Review",review.length],["resolved","Resolved",resolved.length],["all","All",state.incidents.length]],incidentFilter,k=>{incidentFilter=k;renderIncidents(state);bindActions()});
+  const rows=incidentFilter==="open"?open:incidentFilter==="review"?review:incidentFilter==="resolved"?resolved:state.incidents;
+  $("#incidentList").innerHTML=rows.length?rows.map(i=>`<div class="incident" data-search="${esc(i.title+" "+i.reporter)}">
+    <div class="head"><h4>${esc(i.title)}</h4>
+      <span class="pill ${i.severity==="High"?"bad":i.severity==="Medium"?"warn":"blue"}">${esc(i.severity)}</span>
+      <span class="pill ${i.status==="Resolved"?"good":"blue"}">${esc(i.status)}</span>
+      ${i.sample?'<span class="pill">Sample</span>':""}</div>
+    <div class="sub">Reported by ${esc(i.reporter)} · ${when(i.createdAt)} · ${ageText(i.createdAt)}</div>
+    <div class="timeline">${(i.timeline||[]).map(x=>`<div><time>${when(x.at)}</time><p>${esc(x.note)}</p></div>`).join("")}</div>
+    ${i.status!=="Resolved"?`<form class="updateform" data-incident="${esc(i.id)}">
+      <label>Add an update<input name="note" required placeholder="What changed?"></label>
+      <label>New status<select name="status"><option>Investigating</option><option>Contained</option><option>Resolved</option><option>Open</option></select></label>
+      <button class="btn ghost" type="submit" style="padding:11px 16px">Save update</button></form>`:""}
+  </div>`).join(""):`<div class="empty"><b>No incidents in this view</b>Open one and the timeline starts here.</div>`;
+}
 
-  $("#accessList").innerHTML=state.access.map(p=>`<div class="item">
-    <div class="row"><strong>${esc(p.name)}</strong><span class="pill blue">${esc(p.role)}</span><span class="pill ${p.status==="left"?"bad":"good"}">${p.status==="left"?"Has left":"Active staff"}</span>${p.sample?'<span class="pill">Sample</span>':""}</div>
-    <p>Can reach: ${p.systems.length?p.systems.map(esc).join(", "):"nothing"}. Last active ${Number(p.lastActiveDays)||0} day${Number(p.lastActiveDays)===1?"":"s"} ago.</p>
-    ${p.flags.length?`<div class="row">${p.flags.map(f=>`<span class="pill bad">${esc(f)}</span>`).join("")}</div><p><button class="danger" data-remove="${esc(p.id)}">Remove all access</button></p>`:'<span class="pill good">No risk flagged</span>'}
-  </div>`).join("")||'<p class="muted">No people yet.</p>';
-
-  $("#incidentList").innerHTML=state.incidents.map(i=>`<div class="item">
-    <div class="row"><strong>${esc(i.title)}</strong><span class="pill ${i.severity==="High"?"bad":i.severity==="Medium"?"warn":"blue"}">${esc(i.severity)}</span><span class="pill ${i.status==="Resolved"?"good":"blue"}">${esc(i.status)}</span>${i.sample?'<span class="pill">Sample</span>':""}</div>
-    <p>Reported by ${esc(i.reporter)} on ${when(i.createdAt)}.</p>
-    <div class="timeline">${(i.timeline||[]).map(x=>`<div><time>${when(x.at)}</time><br>${esc(x.note)}</div>`).join("")}</div>
-    ${i.status!=="Resolved"?`<form data-incident="${esc(i.id)}"><label>Add an update<input name="note" required placeholder="What changed?"></label><label>New status<select name="status"><option>Investigating</option><option>Contained</option><option>Resolved</option><option>Open</option></select></label><button class="ghost" type="submit" style="margin-top:12px">Save update</button></form>`:""}
-  </div>`).join("")||'<p class="muted">No incidents yet.</p>';
-
-  $$("[data-revoke]").forEach(b=>b.onclick=async()=>{await post("/api/desk/vault/revoke",{id:b.dataset.revoke});load();});
-  $$("[data-remove]").forEach(b=>b.onclick=async()=>{await post("/api/desk/access/remove",{id:b.dataset.remove});load();});
-  $$("form[data-incident]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);await post("/api/desk/incidents/update",{id:f.dataset.incident,note:d.get("note"),status:d.get("status")});load();});
+function bindActions(){
+  $$("[data-revoke]").forEach(b=>b.onclick=async()=>{b.disabled=true;await post("/api/desk/vault/revoke",{id:b.dataset.revoke});load()});
+  $$("[data-remove]").forEach(b=>b.onclick=async()=>{b.disabled=true;await post("/api/desk/access/remove",{id:b.dataset.remove});load()});
+  $$("[data-goto2]").forEach(b=>b.onclick=()=>goto(b.dataset.goto2));
+  $$("form[data-incident]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);await post("/api/desk/incidents/update",{id:f.dataset.incident,note:d.get("note"),status:d.get("status")});load()});
 }
 
 async function load(){
-  try{const r=await fetch("/api/desk");const state=await r.json();render(state);}
-  catch(e){$("#attention").innerHTML='<p class="muted">The desk could not load. Please refresh.</p>';}
+  try{const r=await fetch("/api/desk");render(await r.json())}
+  catch(e){$("#attention").innerHTML='<p class="mono-sm">THE DESK COULD NOT LOAD. PLEASE REFRESH.</p>'}
 }
 
 $("#vaultForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);
   try{const out=await post("/api/desk/vault",Object.fromEntries(d));
     const link=location.origin+out.sharePath;
-    notice($("#vaultNotice"),`Link created. Send it to the client now, because it is shown once.<br><code>${esc(link)}</code><br><button class="ghost" id="copyLink" style="margin-top:10px">Copy link</button> <a href="${esc(out.sharePath)}" target="_blank" rel="noopener">Open as client</a>`);
+    notice($("#vaultNotice"),`Link created. Send it to the client now, because it is shown once.<br><code>${esc(link)}</code><br><button class="btn ghost" id="copyLink" style="margin-top:10px" type="button">Copy link</button> <a href="${esc(out.sharePath)}" target="_blank" rel="noopener">Open as client</a>`);
     $("#copyLink").onclick=()=>navigator.clipboard.writeText(link);
     e.target.reset();load();
-  }catch(err){notice($("#vaultNotice"),esc(err.message),false);}
+  }catch(err){notice($("#vaultNotice"),esc(err.message),false)}
 };
 $("#accessForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);
   const body={name:d.get("name"),role:d.get("role"),status:d.get("status"),lastActiveDays:Number(d.get("lastActiveDays")),sharedPassword:d.get("sharedPassword")==="on",systems:d.getAll("systems")};
   try{const out=await post("/api/desk/access",body);
-    notice($("#accessNotice"),out.flags.length?`Added. Risk flagged at once: ${out.flags.map(esc).join(". ")}.`:"Added. No risk flagged.");
+    notice($("#accessNotice"),out.flags.length?`Added. Risk flagged at once: ${out.flags.map(esc).join(". ")}.`:"Added. No risk flagged.",!out.flags.length);
     e.target.reset();load();
-  }catch(err){notice($("#accessNotice"),esc(err.message),false);}
+  }catch(err){notice($("#accessNotice"),esc(err.message),false)}
 };
 $("#incidentForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);
-  try{await post("/api/desk/incidents",Object.fromEntries(d));notice($("#incidentNotice"),"Incident opened and saved to the logbook.");e.target.reset();load();}
-  catch(err){notice($("#incidentNotice"),esc(err.message),false);}
+  try{await post("/api/desk/incidents",Object.fromEntries(d));notice($("#incidentNotice"),"Incident opened and saved to the logbook.");e.target.reset();load()}
+  catch(err){notice($("#incidentNotice"),esc(err.message),false)}
 };
 
 if(location.pathname.startsWith("/vault/")){
-  $("#deskMain").classList.add("hidden");$("#vaultOpen").classList.remove("hidden");
+  $("#shell").classList.add("hidden");$(".bottomnav").classList.add("hidden");$("#vaultOpen").classList.remove("hidden");
   fetch("/api"+location.pathname).then(async r=>{const data=await r.json();
     if(!r.ok) throw new Error(data.error||"This link cannot be opened.");
     const v=data.record;
     $("#vaultOpenTitle").textContent=v.title;
     $("#vaultOpenBody").innerHTML=`Prepared for <strong>${esc(v.client)}</strong> by ${esc(v.owner)}. Classification: ${esc(v.classification)}. This link expires ${when(v.expiresAt)} and this opening has been recorded for the owner.`;
     notice($("#vaultOpenNotice"),`${v.note?esc(v.note)+"<br><br>":""}In the full company version the document itself opens here. This screening build proves the expiring link, the view record and instant revocation around it.`);
-  }).catch(err=>{$("#vaultOpenTitle").textContent="This link cannot be opened";$("#vaultOpenBody").textContent=err.message;});
-}else{load();}
+  }).catch(err=>{$("#vaultOpenTitle").textContent="This link cannot be opened";$("#vaultOpenBody").textContent=err.message});
+}else{
+  const startTab=new URLSearchParams(location.search).get("tab");
+  if(startTab&&titles[startTab]) goto(startTab);
+  load();
+}
 </script>
 </body>
 </html>
